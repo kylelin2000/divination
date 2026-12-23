@@ -16,10 +16,10 @@
   --bg: #f7f7f3; --bg2: #e8eff3; --line: #b0bec3; --fg: #22303a; --muted: #55636b;
   --btn: #14657d; --btn-fg: #fff;  /* 主色：海洋 */
   /* R = 五邊形外接圓半徑；整顆骰子直徑約 3.3R */
-  --R: max(24px, min(5.5vh, 11.5vw, 52px));
+  --R: max(24px, min(5.2vh, 11.5vw, 52px));
 }
 @supports (height: 1svh) {
-  :root { --R: max(24px, min(5.5svh, 11.5vw, 52px)); }
+  :root { --R: max(24px, min(5.2svh, 11.5vw, 52px)); }
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #141c22; --bg2: #0d1a26; --line: #3f515c; --fg: #eef2f3; --muted: #a7b4ba; --btn: #74c7d9; --btn-fg: #08222b; }
@@ -61,12 +61,12 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 .result.old { opacity: .6; }  /* 上一題的結果，留到下次擲骰 */
 .result.off { opacity: 0; }
 .output {  /* 一開始就留好位置，結果出現時版面不跳動；下方留白，避免複製時碰到擲骰按鈕 */
-  display: flex; align-items: center; gap: 8px; margin-bottom: 32px; padding: 8px 8px 8px 12px;
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 8px; margin-bottom: 20px; padding: 8px 8px 0 12px;
   border: 1px solid var(--line); border-radius: 12px;
 }
 .output.off { visibility: hidden; }
 .output.old .text { opacity: .6; }
-.text { flex: 1; font-size: 1.125rem; line-height: 1.5; -webkit-user-select: text; user-select: text; }
+.text { flex: 1 0 100%; min-height: 1.5em; white-space: pre-line; font-size: 1.125rem; line-height: 1.5; -webkit-user-select: text; user-select: text; }
 button {
   width: 100%; min-height: 56px; border: 0; border-radius: 16px;
   background: var(--btn); color: var(--btn-fg);
@@ -81,6 +81,7 @@ button.copy {
   width: auto; min-width: 64px; min-height: 44px; padding: 0 8px; border-radius: 8px;
   background: none; color: var(--btn); font-size: .875rem; letter-spacing: 0;
 }
+button.ai { min-width: 96px; }
 button[aria-disabled=true] { opacity: .6; }
 button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 .version { margin-top: 8px; font-size: .75rem; line-height: 16px; text-align: center; color: var(--muted); }
@@ -93,9 +94,9 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <h1>占星骰子</h1>
 <p class="guide">先在心裡想好一個問題，再擲骰</p>
 <main></main>
-<div class="output off"><p class="text"></p><button type="button" class="copy">複製</button></div>
+<div class="output off"><p class="text"></p><button type="button" class="copy">複製</button><button type="button" class="copy ai">複製給 AI</button></div>
 <button type="button" id="roll">擲骰</button>
-<p class="version">版本 2026.12.23</p>
+<p class="version">版本 2026.12.23-2</p>
 <p class="sr" role="status"></p>
 
 <!-- 純資料與計算，不碰 DOM；test.mjs 會直接取出這一段來測 -->
@@ -156,6 +157,18 @@ function roll() {
   return b[0] % 12;
 }
 
+// 複製給 AI 的文字，最後留給使用者補上問題
+const prompt = results => `我擲了占星骰子，請用繁體中文幫我解讀。
+
+${DICE.map(({ label, hint, faces }, i) => `${label}（${hint}）：${faces[results[i]][0]}`).join('\n')}
+
+` +
+  `請先逐一說明，再整體來看，最後給我一兩個可以做的小步驟。
+這是用來整理想法，請不要預言或下定論。
+如果下面沒有寫問題，請先問我想問什麼，再開始解讀。
+
+我的問題：`;
+
 // 3x3 矩陣（列為主）。座標同 CSS：x 向右、y 向下、z 朝向使用者
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const transpose = m => m[0].map((_, c) => m.map(r => r[c]));
@@ -194,7 +207,7 @@ function angles(m) {
 
 <script>
 const main = document.querySelector('main'), button = document.querySelector('#roll'), status = document.querySelector('[role=status]'), guide = document.querySelector('.guide');
-const output = document.querySelector('.output'), text = document.querySelector('.text'), copy = document.querySelector('.copy');
+const output = document.querySelector('.output'), text = document.querySelector('.text'), copy = document.querySelector('.copy'), copyAi = document.querySelector('.ai');
 const LIGHT = unit([-.35, -.55, .8]);
 const css = m => `matrix3d(${transpose(m).map(c => c.map(n => n.toFixed(5)).join() + ',0').join()},0,0,0,1)`;
 const PENTAGON = [0, 1, 2, 3, 4].map(k => [50 * Math.sin(k * .4 * Math.PI), -50 * Math.cos(k * .4 * Math.PI)].map(n => n.toFixed(2)).join()).join(' ');
@@ -248,7 +261,7 @@ function show(die) {
 }
 
 // 流程：引導 → 擲骰 → 結果 → 按「問下一個問題」回到引導
-let busy = false, done = false, lockedUntil = 0;
+let copies = {}, busy = false, done = false, lockedUntil = 0;
 const lock = () => { lockedUntil = performance.now() + 600; };  // 換畫面後短暫不收點擊，避免連點直接重擲
 
 function reset() {
@@ -282,21 +295,25 @@ button.addEventListener('click', async () => {
   button.textContent = '問下一個問題';
   button.classList.add('next');
   status.textContent = dice.map(die => die.faces[die.now].slice(0, 2).join('：')).join('。');
-  text.textContent = dice.map(die => die.faces[die.now][0]).join('');
+  copies = { result: dice.map(die => die.faces[die.now][0]).join(''), ai: prompt(results) };
+  text.textContent = copies.result;
   copy.textContent = '複製';
   output.classList.remove('off', 'old');
   lock();
 });
 
-copy.addEventListener('click', async () => {
+// 兩個複製按鈕：只有結果，或整理好給 AI 的整段文字
+for (const [el, name, what] of [[copy, '複製', 'result'], [copyAi, '複製給 AI', 'ai']]) el.addEventListener('click', async () => {
   try {
-    await navigator.clipboard.writeText(text.textContent);
-    copy.textContent = status.textContent = '已複製';
-  } catch {  // 瀏覽器不允許時，改為選取文字，讓使用者自己複製
+    await navigator.clipboard.writeText(copies[what]);
+    el.textContent = '已複製';
+    status.textContent = what === 'ai' ? '已複製，貼到 AI 的對話後，在最後補上你的問題' : '已複製';
+  } catch {  // 瀏覽器不允許時，改為顯示並選取文字，讓使用者自己複製
+    text.textContent = copies[what];
     getSelection().selectAllChildren(text);
     status.textContent = '無法自動複製，已選取文字';
   }
-  setTimeout(() => { copy.textContent = '複製'; }, 2000);
+  setTimeout(() => { el.textContent = name; }, 2000);
 });
 </script>
 </body>

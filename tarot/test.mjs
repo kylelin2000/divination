@@ -4,8 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const logic = read('cards.js') + read('learn.js') + read('index.html').match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
-const { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, summary, explain, steps, ask, together } =
-  new Function(logic + '; return { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, summary, explain, steps, ask, together };')();
+const { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, summary, explain, steps, ask, together, prompt } =
+  new Function(logic + '; return { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, summary, explain, steps, ask, together, prompt };')();
 
 // 78 張，順序要和圖檔編號一致：大牌 22 張，再來四個花色各 14 張
 const NUMBERS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '侍者', '騎士', '王后', '國王'];
@@ -83,4 +83,8 @@ const all = count.flatMap(m => [...m.values()]);
 console.log(`每張牌 ${Math.min(...all)}–${Math.max(...all)} 次（期望 1000）  逆位 ${(reversed / ROUNDS / 3 * 100).toFixed(2)}%`);
 for (const n of all) assert.ok(Math.abs(n - 1000) <= 190, '分布異常');
 assert.ok(Math.abs(reversed - ROUNDS * 1.5) <= 1500, '正逆位分布異常');
+// 給 AI 的文字：一張牌一行，最後留給使用者寫問題
+assert.match(prompt([fixed('現況', '聖杯三', '正位'), fixed('阻礙', '寶劍七', '逆位'), fixed('建議', '星星', '正位')]),
+  /抽了三張牌，.+\n\n現況：聖杯三（正位）\n阻礙：寶劍七（逆位）\n建議：星星（正位）\n\n請先/);
+assert.match(prompt([fixed('', '星星', '正位')]), /抽了一張牌，.+\n\n星星（正位）\n\n請先[^]+\n\n我的問題：$/);
 console.log('全部通過');

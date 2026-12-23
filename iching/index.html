@@ -58,11 +58,11 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 .yao.move, .mark { color: var(--btn); }
 .mark { font-weight: 700; line-height: 1; }
 .output {
-  display: flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 8px 8px 8px 12px;
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 8px; margin-bottom: 24px; padding: 8px 8px 0 12px;
   border: 1px solid var(--line); border-radius: 12px;
 }
 .output[hidden] { display: none; }
-.text { flex: 1; line-height: 1.5; -webkit-user-select: text; user-select: text; }
+.text { flex: 1 0 100%; white-space: pre-line; line-height: 1.5; -webkit-user-select: text; user-select: text; }
 .focus { padding: 16px; margin-bottom: 24px; border: 2px solid var(--btn); border-radius: 16px; }
 .reading { margin-bottom: 24px; line-height: 1.7; }
 .reading h2 { font-size: 1.25rem; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -88,6 +88,7 @@ button.copy {
   width: auto; min-width: 64px; min-height: 44px; padding: 0 8px; border-radius: 8px;
   background: none; color: var(--btn); font-size: .875rem; letter-spacing: 0;
 }
+button.ai { min-width: 96px; }
 button[aria-disabled=true] { opacity: .6; }
 button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 .version { margin-top: 8px; font-size: .75rem; line-height: 16px; text-align: center; color: var(--muted); }
@@ -103,10 +104,10 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <div><div class="coins" aria-hidden="true"></div><p class="legend">人頭為陽，字為陰</p></div>
 <div class="board" aria-hidden="true"></div>
 </main>
-<div class="output" hidden><p class="text"></p><button type="button" class="copy">複製</button></div>
+<div class="output" hidden><p class="text"></p><button type="button" class="copy">複製</button><button type="button" class="copy ai">複製給 AI</button></div>
 <section class="reading" hidden></section>
 <button type="button" id="roll">擲第 1 爻</button>
-<p class="version">版本 2026.12.23</p>
+<p class="version">版本 2026.12.23-2</p>
 <p class="sr" role="status"></p>
 
 <script src="texts.js"></script>
@@ -240,11 +241,24 @@ function divine(sums) {
     moving: from.lines.filter((_, i) => i < 6 ? lines[i].mark : lines.every(l => l.mark)),
   };
 }
+// 複製給 AI 的文字，最後留給使用者補上問題
+const prompt = ({ text, focus: { why, items } }) => `我用三枚銅錢擲了一卦（周易），請用繁體中文幫我解讀。
+
+${text}
+主要看的部分（依朱熹《易學啟蒙》），${why}
+${items.map(([label, [classic]]) => `${label}「${classic}」`).join('\n')}
+
+` +
+  `請先逐一說明，再整體來看，最後給我一兩個可以做的小步驟。
+這是用來整理想法，請不要預言或下定論。
+如果下面沒有寫問題，請先問我想問什麼，再開始解讀。
+
+我的問題：`;
 </script>
 
 <script>
 const $ = s => document.querySelector(s);
-const main = $('main'), button = $('#roll'), output = $('.output'), copyText = $('.text'), copy = $('.copy'), status = $('[role=status]'), guide = $('.guide'), board = $('.board'), reading = $('.reading');
+const main = $('main'), button = $('#roll'), output = $('.output'), copyText = $('.text'), copy = $('.copy'), copyAi = $('.ai'), status = $('[role=status]'), guide = $('.guide'), board = $('.board'), reading = $('.reading');
 const PLACES = ['初', '二', '三', '四', '五', '上'], PROMPT = guide.textContent;
 
 $('.coins').innerHTML = '<div class="coin"><span>字</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M2.5 22a9.5 8 0 0 1 19 0z"/></svg></span></div>'.repeat(3);
@@ -292,6 +306,7 @@ const section = (label, h, moving = []) => `<h2>${label}：${h.name}</h2><h3>卦
 function finish() {
   const { from, to, moving: passages, focus: { why, items }, text } = divine(sums);
   main.style.minHeight = `${main.offsetHeight}px`;  // 固定高度，下方多出文字時卦象不跳動
+  copies = { result: text, ai: prompt(divine(sums)) };
   copyText.textContent = text;
   copy.textContent = '複製';
   output.hidden = false;
@@ -311,7 +326,7 @@ function finish() {
 }
 
 // 流程：引導 → 擲六次 → 結果 → 按「問下一個問題」回到引導
-let sums = [], busy = false, lockedUntil = 0;
+let sums = [], copies = {}, busy = false, lockedUntil = 0;
 const lock = () => { lockedUntil = performance.now() + 600; };  // 換畫面後短暫不收點擊，避免連點直接重擲
 
 function reset() {
@@ -351,15 +366,18 @@ button.addEventListener('click', async () => {
   }
 });
 
-copy.addEventListener('click', async () => {
+// 兩個複製按鈕：只有結果，或整理好給 AI 的整段文字
+for (const [el, name, what] of [[copy, '複製', 'result'], [copyAi, '複製給 AI', 'ai']]) el.addEventListener('click', async () => {
   try {
-    await navigator.clipboard.writeText(copyText.textContent);
-    copy.textContent = status.textContent = '已複製';
-  } catch {  // 瀏覽器不允許時，改為選取文字，讓使用者自己複製
+    await navigator.clipboard.writeText(copies[what]);
+    el.textContent = '已複製';
+    status.textContent = what === 'ai' ? '已複製，貼到 AI 的對話後，在最後補上你的問題' : '已複製';
+  } catch {  // 瀏覽器不允許時，改為顯示並選取文字，讓使用者自己複製
+    copyText.textContent = copies[what];
     getSelection().selectAllChildren(copyText);
     status.textContent = '無法自動複製，已選取文字';
   }
-  setTimeout(() => { copy.textContent = '複製'; }, 2000);
+  setTimeout(() => { el.textContent = name; }, 2000);
 });
 </script>
 </body>

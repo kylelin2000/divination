@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('index.html', import.meta.url), 'utf8');
 const texts = readFileSync(new URL('texts.js', import.meta.url), 'utf8');
 const logic = texts + html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
-const { HEXAGRAMS, YAO, toss, sum, divine } =
-  new Function(logic + '; return { HEXAGRAMS, YAO, toss, sum, divine };')();
+const { HEXAGRAMS, YAO, toss, sum, divine, prompt } =
+  new Function(logic + '; return { HEXAGRAMS, YAO, toss, sum, divine, prompt };')();
 
 // 64 卦：陰陽組合與卦名都不重複，關鍵字都是三個兩字詞
 assert.equal(HEXAGRAMS.length, 64);
@@ -83,4 +83,8 @@ for (let n = 0; n < 80000; n++) count[sum(toss())]++;
 console.log(Object.entries(count).map(([n, c]) => `${YAO[n].name} ${c}`).join('  '));
 for (const [n, expected, slack] of [[6, 10000, 450], [7, 30000, 650], [8, 30000, 650], [9, 10000, 450]])
   assert.ok(Math.abs(count[n] - expected) <= slack, '分布異常');
+// 給 AI 的文字：卦、主要看的爻辭原文，最後留給使用者寫問題
+const ai = prompt(divine([7, 7, 9, 8, 8, 8]));
+assert.match(ai, /\n\n本卦地天泰，變卦地澤臨，變爻九三\n主要看的部分（依朱熹《易學啟蒙》），一個動爻：看本卦九三的爻辭\n本卦地天泰・爻辭「九三：[^」]+」\n\n請先/);
+assert.ok(ai.endsWith('\n\n我的問題：'));
 console.log('全部通過');

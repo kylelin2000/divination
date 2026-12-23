@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('index.html', import.meta.url), 'utf8');
 const logic = html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
-const { DICE, FACES, roll, facing, rot, angles, mul, transpose } =
-  new Function(logic + '; return { DICE, FACES, roll, facing, rot, angles, mul, transpose };')();
+const { DICE, FACES, roll, facing, rot, angles, mul, transpose, prompt } =
+  new Function(logic + '; return { DICE, FACES, roll, facing, rot, angles, mul, transpose, prompt };')();
 
 // 36 個項目：名稱與順序
 const expected = {
@@ -75,4 +75,7 @@ for (const die of DICE) {
   console.log(die.label, die.faces.map((f, i) => `${f[0]} ${count[i]}`).join('  '));
   assert.ok(count.every(c => Math.abs(c - 10000) <= 400), '分布異常');
 }
+// 給 AI 的文字：三顆骰子各一行，最後留給使用者寫問題
+assert.match(prompt([0, 1, 11]), /\n\n行星（什麼力量）：太陽\n星座（什麼方式）：金牛座\n宮位（什麼領域）：12宮\n\n請先/);
+assert.ok(prompt([0, 1, 11]).endsWith('\n\n我的問題：'));
 console.log('全部通過');
