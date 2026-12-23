@@ -11,7 +11,7 @@
 - 結果附關鍵字提示，以現代占星的常見說法為主，各派看法不同，僅供參考。
 - 亂數來自 `crypto.getRandomValues`，每一面的機率都是 1/12。
 - 擲完後可以一鍵複製結果文字。
-- 「複製給 AI」會複製整理好的提問，貼到 ChatGPT、Gemini、Claude 等對話後，在最後補上問題即可；網站不會自動開啟或傳送。
+- 結果框可以切換到「給 AI 的提問」，複製後貼到 ChatGPT、Gemini、Claude 等對話，在最後補上問題即可；網站不會自動開啟或傳送。
 - 測試：`node astro-dice/test.mjs`
 
 ## 周易卜卦（`iching/`）
@@ -22,7 +22,7 @@
 - 結果附卦名、關鍵字、本卦與變卦的卦辭，以及動爻爻辭；乾、坤六爻全動時加上用九、用六。
 - 「主要看這裡」依動爻數決定以哪一條為主，採朱熹《易學啟蒙》的斷法。
 - 擲完後可以一鍵複製結果文字：本卦、變卦、變爻。
-- 「複製給 AI」會複製整理好的提問，貼到 ChatGPT、Gemini、Claude 等對話後，在最後補上問題即可；網站不會自動開啟或傳送。
+- 結果框可以切換到「給 AI 的提問」，複製後貼到 ChatGPT、Gemini、Claude 等對話，在最後補上問題即可；網站不會自動開啟或傳送。
 - 卦爻辭原文以[維基文庫](https://zh.wikisource.org/wiki/周易)為底本，與曾老師教室的文章逐條比對，異文依通行本；白話為自行撰寫的簡要意譯，僅供參考。
 - 卦名與關鍵字參考[曾老師教室](https://www.i-ching.asia/)的逐卦解說核對，關鍵字為自行摘寫。
 - 測試：`node iching/test.mjs`
@@ -38,7 +38,7 @@
 - 「牌卡圖鑑」可以不抽牌直接瀏覽全部的牌。
 - 解說為自行撰寫，花色與數字採現代常見的入門說法，各家不同。
 - 翻完後可以一鍵複製結果文字。
-- 「複製給 AI」會複製整理好的提問，貼到 ChatGPT、Gemini、Claude 等對話後，在最後補上問題即可；網站不會自動開啟或傳送。
+- 結果框可以切換到「給 AI 的提問」，複製後貼到 ChatGPT、Gemini、Claude 等對話，在最後補上問題即可；網站不會自動開啟或傳送。
 - 牌面是 1909 年偉特牌（Rider–Waite–Smith，Pamela Colman Smith 繪），掃描來自 Wikimedia Commons 的 [Geldard 分類](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(Geldard))，牌背是[玫瑰與百合](https://commons.wikimedia.org/wiki/File:Waite–Smith_Tarot_Roses_and_Lilies_cropped.jpg)，皆標示為公有領域；經 [mixvlad/TarotCards](https://github.com/mixvlad/TarotCards/tree/1017b5b692d0466567d530cf627d2bafc848ca62) 取得，縮為寬 400 像素的 WebP。圖檔不在 MIT 授權範圍內。
 - 測試：`node tarot/test.mjs`
 
