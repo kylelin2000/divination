@@ -14,7 +14,46 @@ const expected = {
   宮位: '1宮、2宮、3宮、4宮、5宮、6宮、7宮、8宮、9宮、10宮、11宮、12宮',
 };
 assert.deepEqual(Object.fromEntries(DICE.map(d => [d.label, d.faces.map(f => f[0]).join('、')])), expected);
-const paths = DICE.slice(0, 2).flatMap(d => d.faces.map(f => f[1]));
+const keywords = {
+  行星: `太陽 自我、目標、活力
+月亮 情緒、需求、安全
+水星 思考、溝通、資訊
+金星 愛情、和諧、價值
+火星 行動、競爭、衝突
+木星 擴張、幸運、信念
+土星 責任、限制、時間
+天王星 突破、自由、意外
+海王星 夢想、直覺、迷惘
+冥王星 轉化、權力、重生
+北交點 成長、方向、陌生
+南交點 習慣、過去、熟悉`,
+  星座: `牡羊座 主動、勇敢、衝動
+金牛座 穩定、務實、固執
+雙子座 靈活、好奇、多變
+巨蟹座 照顧、敏感、依戀
+獅子座 自信、慷慨、驕傲
+處女座 細心、分析、挑剔
+天秤座 平衡、合作、猶豫
+天蠍座 深刻、強烈、執著
+射手座 樂觀、冒險、直率
+摩羯座 自律、進取、嚴苛
+水瓶座 創新、獨立、疏離
+雙魚座 同理、想像、逃避`,
+  宮位: `1宮 自己、外表、開始
+2宮 金錢、財物、價值觀
+3宮 溝通、學習、手足
+4宮 家庭、住所、根源
+5宮 戀愛、創作、子女
+6宮 工作、健康、日常
+7宮 伴侶、合作、對手
+8宮 共財、親密、轉化
+9宮 遠行、信仰、進修
+10宮 事業、名聲、地位
+11宮 朋友、社群、願望
+12宮 獨處、潛意識、隱藏`,
+};
+assert.deepEqual(Object.fromEntries(DICE.map(d => [d.label, d.faces.map(f => `${f[0]} ${f[1]}`).join('\n')])), keywords);
+const paths = DICE.slice(0, 2).flatMap(d => d.faces.map(f => f[2]));
 assert.ok(paths.every(Boolean));
 assert.equal(new Set(paths).size, 24);
 
