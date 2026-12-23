@@ -39,6 +39,14 @@
 - 牌面是 1909 年偉特牌（Rider–Waite–Smith，Pamela Colman Smith 繪），掃描來自 Wikimedia Commons 的 [Geldard 分類](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(Geldard))，牌背是[玫瑰與百合](https://commons.wikimedia.org/wiki/File:Waite–Smith_Tarot_Roses_and_Lilies_cropped.jpg)，皆標示為公有領域；經 [mixvlad/TarotCards](https://github.com/mixvlad/TarotCards/tree/1017b5b692d0466567d530cf627d2bafc848ca62) 取得，縮為寬 400 像素的 WebP。圖檔不在 MIT 授權範圍內。
 - 測試：`node tarot/test.mjs`
 
+## 版號
+
+每個工具各有版號，寫在該工具 `index.html` 最下方的「版本」那一行，用台灣日期：`2026.12.23`；同一天再次更新依序加 `-2`、`-3`。
+
+- 使用者看得到或會影響結果的改動，都要更新該工具的版號；只改測試或 README 不用。
+- 以推上 `main` 為準，一次推送只加一次。
+- 推送前執行 `node check-version.mjs`，會和遠端 `main` 比對，指出忘了更新或寫錯的版號。
+
 ## 本機預覽
 
 `python3 -m http.server 8000`，再打開 <http://localhost:8000>

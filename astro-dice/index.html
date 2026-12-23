@@ -16,10 +16,10 @@
   --bg: #f7f7f3; --bg2: #e8eff3; --line: #b0bec3; --fg: #22303a; --muted: #55636b;
   --btn: #14657d; --btn-fg: #fff;  /* 主色：海洋 */
   /* R = 五邊形外接圓半徑；整顆骰子直徑約 3.3R */
-  --R: max(24px, min(5.8vh, 11.5vw, 52px));
+  --R: max(24px, min(5.5vh, 11.5vw, 52px));
 }
 @supports (height: 1svh) {
-  :root { --R: max(24px, min(5.8svh, 11.5vw, 52px)); }
+  :root { --R: max(24px, min(5.5svh, 11.5vw, 52px)); }
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #141c22; --bg2: #0d1a26; --line: #3f515c; --fg: #eef2f3; --muted: #a7b4ba; --btn: #74c7d9; --btn-fg: #08222b; }
@@ -83,6 +83,7 @@ button.copy {
 }
 button[aria-disabled=true] { opacity: .6; }
 button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.version { margin-top: 8px; font-size: .75rem; line-height: 16px; text-align: center; color: var(--muted); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .result { transition: none; } }
 </style>
@@ -94,6 +95,7 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <main></main>
 <div class="output off"><p class="text"></p><button type="button" class="copy">複製</button></div>
 <button type="button" id="roll">擲骰</button>
+<p class="version">版本 2026.12.23</p>
 <p class="sr" role="status"></p>
 
 <!-- 純資料與計算，不碰 DOM；test.mjs 會直接取出這一段來測 -->

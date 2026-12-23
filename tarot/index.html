@@ -50,7 +50,7 @@ h1:focus { outline: none; }
 .spread label:has(:focus-visible) { outline: 3px solid var(--fg); outline-offset: 3px; }
 .spread input { position: absolute; opacity: 0; pointer-events: none; }
 .cards { display: flex; justify-content: center; gap: 12px; text-align: center; }
-.slot { flex: 1; max-width: clamp(120px, (100svh - 340px) * 400 / 686, 200px); min-width: 0; }  /* 依螢幕高度縮小，翻牌按鈕不用捲動就看得到 */
+.slot { flex: 1; max-width: clamp(120px, (100svh - 364px) * 400 / 686, 200px); min-width: 0; }  /* 依螢幕高度縮小，翻牌按鈕不用捲動就看得到 */
 .label { min-height: 1.5em; margin-bottom: 4px; line-height: 1.5; font-size: .875rem; color: var(--muted); }
 .name { min-height: 1.5em; margin-top: 8px; line-height: 1.5; font-size: 1.125rem; font-weight: 700; }
 .way { min-height: 1.5em; line-height: 1.5; font-size: .875rem; color: var(--muted); }
@@ -121,6 +121,7 @@ dialog button { width: auto; min-height: 0; padding: 0; border-radius: 12px; bac
 dialog img { display: block; width: min(90vw, 400px, 85vh * 400 / 686); aspect-ratio: 400 / 686; border-radius: 12px; }
 button[aria-disabled=true] { opacity: .6; }
 button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.version { margin-top: 8px; font-size: .75rem; line-height: 16px; text-align: center; color: var(--muted); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
@@ -140,6 +141,7 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <button type="button" id="draw">翻牌</button>
 </div>
 <section id="gallery" hidden></section>
+<p class="version">版本 2026.12.23</p>
 <p class="sr" role="status"></p>
 <dialog aria-label="放大的牌面"><button type="button" aria-label="關閉"><img alt=""></button></dialog>
 
