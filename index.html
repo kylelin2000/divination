@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>占星骰子</title>
+<meta name="description" content="一次擲出行星、星座、宮位三顆十二面骰">
+<meta property="og:title" content="占星骰子">
+<meta property="og:description" content="一次擲出行星、星座、宮位三顆十二面骰">
+<meta name="theme-color" content="#f5f3fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14121f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-52 -52 104 104'%3E%3Cpath fill='%237448c8' d='M0-50 47.6-15.5 29.4 40.5-29.4 40.5-47.6-15.5z'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f3fa; --fg: #221d33; --muted: #665f7a; --btn: #4a2f96; --btn-fg: #fff;
+  /* R = 五邊形外接圓半徑；整顆骰子直徑約 3.3R */
+  --R: max(24px, min(6.4vh, 11.5vw, 52px));
+}
+@supports (height: 1svh) {
+  :root { --R: max(24px, min(6.4svh, 11.5vw, 52px)); }
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14121f; --fg: #f1eefb; --muted: #a59dbd; --btn: #c9b6ff; --btn-fg: #1d1436; }
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  min-height: 100vh; min-height: 100svh;
+  max-width: 480px; margin: 0 auto;
+  display: flex; flex-direction: column;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+}
+h1 { font-size: 1.125rem; text-align: center; letter-spacing: .15em; }
+main { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
+.row { display: flex; align-items: center; gap: 16px; }
+.stage { flex: none; width: calc(var(--R) * 3.3); height: calc(var(--R) * 3.3); perspective: 900px; }
+.die { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.face {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--R) * 2); height: calc(var(--R) * 2); margin: calc(var(--R) * -1);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.face svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.face polygon { stroke-width: 2; stroke-linejoin: round; }
+.face path { fill: none; stroke: var(--ink); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.face text { fill: var(--ink); font-size: 44px; font-weight: 700; text-anchor: middle; }
+.label { font-size: .875rem; color: var(--muted); }
+.result { font-size: min(13vw, 60px); font-weight: 700; line-height: 1.2; white-space: nowrap; transition: opacity .2s; }
+.result.off { opacity: 0; }
+button {
+  width: 100%; min-height: 56px; border: 0; border-radius: 16px;
+  background: var(--btn); color: var(--btn-fg);
+  font: inherit; font-size: 1.25rem; font-weight: 700; letter-spacing: .1em;
+  cursor: pointer; touch-action: manipulation;
+}
+button[aria-disabled=true] { opacity: .6; }
+button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .result { transition: none; } }
+</style>
+</head>
+<body>
+<h1>占星骰子</h1>
+<main></main>
+<button type="button">擲骰</button>
+<p class="sr" role="status"></p>
+
+<!-- 純資料與計算，不碰 DOM；test.mjs 會直接取出這一段來測 -->
+<script id="logic">
+// 符號都畫在 24x24 的格子裡，只用線條
+const ring = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+const DICE = [
+  { label: '行星', color: [226, 170, 40], ink: '#2b1d00', faces: [
+    ['太陽', ring(12, 12, 8.5) + ring(12, 12, .8)],
+    ['月亮', 'M15 3.5A9 9 0 1 0 15 20.5A10 10 0 0 1 15 3.5Z'],
+    ['水星', ring(12, 10, 4) + 'M8 2a4 4 0 0 0 8 0M12 14v8M8.5 18h7'],
+    ['金星', ring(12, 7.5, 5) + 'M12 12.5v9.5M8 17.5h8'],
+    ['火星', ring(10, 14, 6) + 'M14.2 9.8L20 4M14.5 4H20v5.5'],
+    ['木星', 'M5.5 6C7 2.5 13 3 12.5 8C12.2 12 9 14.5 5 16H20M16.5 8V21.5'],
+    ['土星', 'M8 2.5V17M4.5 6h7M8 12c1.5-3.5 8.5-4 8.5 .5c0 3.5-3.5 4.5-3.5 7c0 1.8 2 2.3 3.5 1'],
+    ['天王星', 'M6 3q3 5 0 10M18 3q-3 5 0 10M7.5 8h9M12 3v13.5' + ring(12, 18.8, 2.3)],
+    ['海王星', 'M5 4v3a7 7 0 0 0 14 0V4M12 3v19M8 18h8'],
+    ['冥王星', ring(12, 5.5, 3) + 'M5.5 6.5a6.5 6.5 0 0 0 13 0M12 13v9M8 17.5h8'],
+    ['北交點', ring(6.5, 17.5, 2.5) + ring(17.5, 17.5, 2.5) + 'M8.3 15.7C4 11 5 4 12 4S20 11 15.7 15.7'],
+    ['南交點', ring(6.5, 6.5, 2.5) + ring(17.5, 6.5, 2.5) + 'M8.3 8.3C4 13 5 20 12 20S20 13 15.7 8.3'],
+  ] },
+  { label: '星座', color: [122, 80, 208], ink: '#fff', faces: [
+    ['牡羊座', 'M6.8 9C5.5 9.3 4.3 8.6 4 7C3.5 5 5 3 7.5 3C10 3 12 5 12 10V21M17.2 9C18.5 9.3 19.7 8.6 20 7C20.5 5 19 3 16.5 3C14 3 12 5 12 10'],
+    ['金牛座', ring(12, 15.5, 5.5) + 'M5 3c1 5 3.5 7 7 7s6-2 7-7'],
+    ['雙子座', 'M5 3.5c4 2.5 10 2.5 14 0M5 20.5c4-2.5 10-2.5 14 0M9 5.2v13.6M15 5.2v13.6'],
+    ['巨蟹座', ring(7, 9.5, 2.8) + ring(17, 14.5, 2.8) + 'M4.2 9.5C5 5 14 3 20.5 7.5M19.8 14.5C19 19 10 21 3.5 16.5'],
+    ['獅子座', ring(7, 14, 2.8) + 'M9.2 12.3C7.5 9 6.5 3 12 3C17.5 3 17 8.5 15.5 12C14.3 15 13.5 20.5 16.5 20.8C18.2 21 19 20 19.3 18.8'],
+    ['處女座', 'M3 5c1.5 0 2 1 2 2.5V18M5 7.5C5 5.5 9.5 4 9.5 8V18M9.5 7.5C9.5 5.5 14 4 14 8V17c0 2 1.5 3.8 4 4.5M14 10c2-3 6-2 5.5 2c-.4 3.5-4 6.5-8 8.5'],
+    ['天秤座', 'M4 20h16M4 15.5h5.5C3.5 11.5 6.5 4 12 4s8.5 7.5 2.5 11.5H20'],
+    ['天蠍座', 'M3 5c1.5 0 2 1 2 2.5V17M5 7.5C5 5.5 9.5 4 9.5 8V17M9.5 7.5C9.5 5.5 14 4 14 8V16c0 3 2 3.8 6.5 3.5M18 16.8l2.7 2.7l-2.7 2.7'],
+    ['射手座', 'M4 20L20 4M12.5 4H20v7.5M6.5 11l6.5 6.5'],
+    ['摩羯座', 'M4 4c2 0 3 2 3 4.5V16M7 8.5C7 5 12 3.5 12 8V16c0 3-1.5 5-4 5.5' + ring(15.5, 16, 3.5)],
+    ['水瓶座', 'M3 10l3.6-3.5l3.6 3.5l3.6-3.5l3.6 3.5L21 6.5M3 17l3.6-3.5l3.6 3.5l3.6-3.5l3.6 3.5L21 13.5'],
+    ['雙魚座', 'M6 3c4 5 4 13 0 18M18 3c-4 5-4 13 0 18M4.5 12h15'],
+  ] },
+  { label: '宮位', color: [14, 128, 122], ink: '#fff',
+    faces: Array.from({ length: 12 }, (_, i) => [`${i + 1}宮`, null]) }, // 骰面直接寫數字
+];
+
+// 0–11 均勻亂數：252 = 12 × 21，252 以上重抽，所以取餘數沒有偏差
+function roll() {
+  const b = new Uint8Array(1);
+  do crypto.getRandomValues(b); while (b[0] >= 252);
+  return b[0] % 12;
+}
+
+// 3x3 矩陣（列為主）。座標同 CSS：x 向右、y 向下、z 朝向使用者
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const transpose = m => m[0].map((_, c) => m.map(r => r[c]));
+const mul = (a, b) => a.map(r => transpose(b).map(c => dot(r, c)));
+const unit = v => v.map(n => n / Math.hypot(...v));
+
+// 正十二面體每一面的方向矩陣，三欄依序是該面的右、下、法線
+const FACES = (() => {
+  const p = (1 + Math.sqrt(5)) / 2, S = [1, -1], normals = [], verts = [];
+  for (const a of S) for (const b of S) {
+    normals.push([0, a * p, b], [a * p, b, 0], [b, 0, a * p]);
+    verts.push([0, a / p, b * p], [a / p, b * p, 0], [b * p, 0, a / p], [a, b, 1], [a, b, -1]);
+  }
+  return normals.map(unit).map(n => {
+    const top = Math.max(...verts.map(v => dot(v, n)));
+    const v = verts.find(v => top - dot(v, n) < 1e-9);  // 這一面的其中一個頂點當「上」
+    const y = unit(v.map((c, i) => top * n[i] - c));
+    const x = [y[1] * n[2] - y[2] * n[1], y[2] * n[0] - y[0] * n[2], y[0] * n[1] - y[1] * n[0]];
+    return transpose([x, y, n]);
+  });
+})();
+const facing = i => transpose(FACES[i]);  // 讓第 i 面轉到正面的旋轉
+
+// R = Rx(a)·Ry(b)·Rz(c)
+function rot(a, b, c) {
+  const [A, B, C] = [a, b, c].map(Math.cos), [s, t, u] = [a, b, c].map(Math.sin);
+  return mul(mul([[1, 0, 0], [0, A, -s], [0, s, A]], [[B, 0, t], [0, 1, 0], [-t, 0, B]]), [[C, -u, 0], [u, C, 0], [0, 0, 1]]);
+}
+function angles(m) {
+  const b = Math.asin(Math.max(-1, Math.min(1, m[0][2])));
+  return Math.cos(b) > 1e-6
+    ? [Math.atan2(-m[1][2], m[2][2]), b, Math.atan2(-m[0][1], m[0][0])]
+    : [Math.atan2(m[2][1], m[1][1]), b, 0];
+}
+</script>
+
+<script>
+const main = document.querySelector('main'), button = document.querySelector('button'), status = document.querySelector('[role=status]');
+const LIGHT = unit([-.35, -.55, .8]);
+const css = m => `matrix3d(${transpose(m).map(c => c.map(n => n.toFixed(5)).join() + ',0').join()},0,0,0,1)`;
+const PENTAGON = [0, 1, 2, 3, 4].map(k => [50 * Math.sin(k * .4 * Math.PI), -50 * Math.cos(k * .4 * Math.PI)].map(n => n.toFixed(2)).join()).join(' ');
+
+const dice = DICE.map(({ label, color, ink, faces }) => {
+  main.insertAdjacentHTML('beforeend', `<div class="row">
+    <div class="stage" aria-hidden="true"><div class="die" style="--ink:${ink}">${faces.map(([, path], i) => `
+      <div class="face" style="transform:${css(FACES[i])} translateZ(calc(var(--R) * 1.309))"><svg viewBox="-50 -50 100 100"><polygon points="${PENTAGON}"/>${path
+        ? `<path transform="scale(1.9) translate(-12 -12)" d="${path}"/>`
+        : `<text y="15.5">${i + 1}</text>${i === 5 || i === 8 ? '<path style="stroke-width:4" d="M-11 23H11"/>' : ''}`}</svg></div>`).join('')}
+    </div></div>
+    <div><div class="label">${label}</div><div class="result" aria-hidden="true">—</div></div>
+  </div>`);
+  const row = main.lastElementChild, el = row.querySelector('.die'), polygons = row.querySelectorAll('polygon');
+  const die = { faces, now: 0, result: row.querySelector('.result'), draw(m, lift = 0) {
+    el.style.transform = `translateY(calc(var(--R) * ${-lift.toFixed(4)})) ${css(m)}`;
+    const light = mul([LIGHT], m)[0];  // 把光源轉到骰子自己的座標
+    polygons.forEach((p, i) => {
+      const k = .5 + .55 * Math.max(0, dot(light, transpose(FACES[i])[2]));
+      p.style.fill = `rgb(${color.map(c => Math.min(255, c * k) | 0)})`;
+      p.style.stroke = `rgb(${color.map(c => Math.min(255, c * k + 28) | 0)})`;
+    });
+  } };
+  die.draw(facing(0));
+  return die;
+});
+
+// 先抽出結果，動畫只是轉到那一面，不影響機率
+function spin(die, to, ms) {
+  const end = facing(to), turn = 2 * Math.PI, sign = () => roll() < 6 ? 1 : -1;
+  const from = angles(mul(facing(die.now), transpose(end)));
+  const extra = [turn * 2 * sign(), turn * 2 * sign(), turn * sign()];  // 整圈，所以起點仍是目前朝向
+  die.now = to;
+  die.result.classList.add('off');
+  return new Promise(done => {
+    const start = performance.now();
+    requestAnimationFrame(function frame(now) {
+      const t = Math.min(1, Math.max(0, now - start) / ms), left = (1 - t) ** 3;
+      die.draw(mul(rot(...from.map((a, i) => (a + extra[i]) * left)), end), .45 * Math.abs(Math.sin(3 * Math.PI * t)) * (1 - t));
+      if (t < 1) return requestAnimationFrame(frame);
+      show(die);
+      done();
+    });
+  });
+}
+function show(die) {
+  die.result.textContent = die.faces[die.now][0];
+  die.result.classList.remove('off');
+}
+
+let busy = false;
+button.addEventListener('click', async () => {
+  if (busy) return;
+  const results = dice.map(roll);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    dice.forEach((die, i) => { die.now = results[i]; die.draw(facing(die.now)); show(die); });
+  } else {
+    busy = true;
+    button.setAttribute('aria-disabled', 'true');
+    status.textContent = '';
+    await Promise.all(dice.map((die, i) => spin(die, results[i], 1400 + i * 300)));
+    busy = false;
+    button.removeAttribute('aria-disabled');
+  }
+  status.textContent = dice.map(die => die.faces[die.now][0]).join('、');
+});
+</script>
+</body>
+</html>

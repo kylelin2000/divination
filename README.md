@@ -1,0 +1,12 @@
+# 占星骰子
+
+用手機瀏覽器一次擲出三顆十二面骰：行星、星座、宮位。
+
+- 整個程式都在 `index.html`，沒有外部套件，也不需要建置。
+- 亂數來自 `crypto.getRandomValues`，每一面的機率都是 1/12。
+
+本機預覽：`python3 -m http.server 8000`，再打開 <http://localhost:8000>
+
+測試：`node test.mjs`
+
+授權：[MIT](LICENSE)
