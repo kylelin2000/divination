@@ -56,9 +56,16 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 .yao.yin { gap: 18%; }
 .yao.move, .mark { color: var(--move); }
 .mark { font-weight: 700; line-height: 1; }
+.output {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 8px 8px 8px 12px;
+  border: 1px solid var(--muted); border-radius: 12px;
+}
+.output[hidden] { display: none; }
+.text { flex: 1; line-height: 1.5; -webkit-user-select: text; user-select: text; }
+.focus { padding: 16px; margin-bottom: 24px; border: 2px solid var(--btn); border-radius: 16px; }
 .reading { margin-bottom: 24px; line-height: 1.7; }
 .reading h2 { font-size: 1.25rem; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--empty); }
-.reading h2:first-child { margin-top: 0; }
+.reading .focus h2 { margin: 0; padding: 0; border: 0; color: var(--btn); }
 .reading h3 { font-size: .875rem; font-weight: 400; color: var(--muted); margin-top: 12px; }
 .reading h3.moving { color: var(--move); }
 .classic { font-size: 1.125rem; font-weight: 700; }
@@ -76,6 +83,10 @@ button.next {  /* 擲完後縮小成外框按鈕，減少誤觸；上下 margin 
   width: auto; min-height: 44px; margin: 6px auto; padding: 0 24px;
   background: none; color: var(--btn); border: 2px solid; font-size: 1rem;
 }
+button.copy {
+  width: auto; min-width: 64px; min-height: 44px; padding: 0 8px; border-radius: 8px;
+  background: none; color: var(--btn); font-size: .875rem; letter-spacing: 0;
+}
 button[aria-disabled=true] { opacity: .6; }
 button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -90,8 +101,9 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <div><div class="coins" aria-hidden="true"></div><p class="legend">人頭為陽，字為陰</p></div>
 <div class="board" aria-hidden="true"></div>
 </main>
+<div class="output" hidden><p class="text"></p><button type="button" class="copy">複製</button></div>
 <section class="reading" hidden></section>
-<button type="button">擲第 1 爻</button>
+<button type="button" id="roll">擲第 1 爻</button>
 <p class="sr" role="status"></p>
 
 <script src="texts.js"></script>
@@ -188,21 +200,48 @@ const YAO = {
   9: { name: '老陽', yang: 1, mark: '○' },
 };
 const find = bits => HEXAGRAMS.find(h => h.bits === bits.join(''));
-// 六個總和（初爻在前）→ 本卦、變卦、動爻爻辭；沒有動爻時變卦為 null
+const title = line => line[0].split('：')[0];  // 爻題，例如「九三」
+// 該以哪幾條為主，依朱熹《易學啟蒙》；主要的一條排最前面。各家斷法不同，這是最通行的一種
+function focus(from, to, moved) {
+  const still = [0, 1, 2, 3, 4, 5].filter(i => !moved.includes(i));
+  const judgment = (label, h) => [`${label}${h.name}・卦辭`, h.judgment];
+  const line = (label, h, i) => [`${label}${h.name}・爻辭`, h.lines[i]];
+  switch (moved.length) {
+    case 0: return { why: '六爻皆靜：看本卦卦辭', items: [judgment('本卦', from)] };
+    case 1: return { why: `一個動爻：看本卦${title(from.lines[moved[0]])}的爻辭`, items: [line('本卦', from, moved[0])] };
+    case 2: return {
+      why: `兩個動爻：看本卦這兩爻的爻辭，以上面的${title(from.lines[moved[1]])}為主`,
+      items: [line('本卦', from, moved[1]), line('本卦', from, moved[0])],
+    };
+    case 3: return { why: '三個動爻：本卦與變卦的卦辭一起看，以本卦為主', items: [judgment('本卦', from), judgment('變卦', to)] };
+    case 4: return {
+      why: `四個動爻：看變卦兩條靜爻的爻辭，以下面的${title(to.lines[still[0]])}為主`,
+      items: still.map(i => line('變卦', to, i)),
+    };
+    case 5: return { why: `五個動爻：看變卦唯一的靜爻${title(to.lines[still[0]])}的爻辭`, items: [line('變卦', to, still[0])] };
+    default: return from.lines[6]  // 只有乾、坤有第七條
+      ? { why: `六爻全動：${from.name}看${title(from.lines[6])}`, items: [line('本卦', from, 6)] }
+      : { why: '六爻全動：看變卦卦辭', items: [judgment('變卦', to)] };
+  }
+}
+// 六個總和（初爻在前）→ 本卦、變卦、動爻爻辭、主要該看的幾條、可複製的文字；沒有動爻時變卦為 null
 function divine(sums) {
   const lines = sums.map(n => YAO[n]), from = find(lines.map(l => l.yang));
+  const moved = [0, 1, 2, 3, 4, 5].filter(i => lines[i].mark);
+  const to = moved.length ? find(lines.map(l => l.mark ? 1 - l.yang : l.yang)) : null;
   return {
-    from,
+    from, to,
+    focus: focus(from, to, moved),
+    text: `本卦${from.name}，` + (to ? `變卦${to.name}，變爻${moved.map(i => title(from.lines[i])).join('、')}` : '六爻皆靜，無變卦'),
     // 第七條是乾、坤才有的用九、用六，六爻全動時才看
     moving: from.lines.filter((_, i) => i < 6 ? lines[i].mark : lines.every(l => l.mark)),
-    to: lines.some(l => l.mark) ? find(lines.map(l => l.mark ? 1 - l.yang : l.yang)) : null,
   };
 }
 </script>
 
 <script>
 const $ = s => document.querySelector(s);
-const main = $('main'), button = $('button'), status = $('[role=status]'), guide = $('.guide'), board = $('.board'), reading = $('.reading');
+const main = $('main'), button = $('#roll'), output = $('.output'), copyText = $('.text'), copy = $('.copy'), status = $('[role=status]'), guide = $('.guide'), board = $('.board'), reading = $('.reading');
 const PLACES = ['初', '二', '三', '四', '五', '上'], PROMPT = guide.textContent;
 
 $('.coins').innerHTML = '<div class="coin"><span>字</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M2.5 22a9.5 8 0 0 1 19 0z"/></svg></span></div>'.repeat(3);
@@ -248,9 +287,13 @@ const section = (label, h, moving = []) => `<h2>${label}：${h.name}</h2><h3>卦
   <a href="https://www.i-ching.asia/?p=${h.id}" target="_blank" rel="noopener">曾老師教室的${h.name}解說 ↗</a>`;
 
 function finish() {
-  const { from, to, moving: passages } = divine(sums);
+  const { from, to, moving: passages, focus: { why, items }, text } = divine(sums);
   main.style.minHeight = `${main.offsetHeight}px`;  // 固定高度，下方多出文字時卦象不跳動
-  reading.innerHTML = section('本卦', from, passages) + (to ? section('變卦', to) : '') + '<p class="note">白話為簡要意譯，僅供參考。</p>';
+  copyText.textContent = text;
+  copy.textContent = '複製';
+  output.hidden = false;
+  reading.innerHTML = `<div class="focus"><h2>主要看這裡</h2><p class="note">${why}</p>
+    ${items.map(([label, p]) => `<h3>${label}</h3>${passage(p)}`).join('')}</div>` + section('本卦', from, passages) + (to ? section('變卦', to) : '') + '<p class="note">主要看哪一條，依朱熹《易學啟蒙》的斷法，各家不同。白話為簡要意譯，僅供參考。</p>';
   reading.hidden = false;
   names[0].textContent = from.name;
   words[0].textContent = from.words;
@@ -261,7 +304,7 @@ function finish() {
   guide.textContent = moving ? `動爻：${moving}` : '六爻皆靜，無變卦';
   button.textContent = '問下一個問題';
   button.classList.add('next');
-  return `本卦${from.name}：${from.words}。` + (to ? `動爻：${moving}。變卦${to.name}：${to.words}` : '六爻皆靜，無變卦') + '。下方有卦辭與爻辭';
+  return `本卦${from.name}：${from.words}。` + (to ? `動爻：${moving}。變卦${to.name}：${to.words}` : '六爻皆靜，無變卦') + `。${why}。下方有卦辭與爻辭`;
 }
 
 // 流程：引導 → 擲六次 → 結果 → 按「問下一個問題」回到引導
@@ -270,7 +313,7 @@ const lock = () => { lockedUntil = performance.now() + 600; };  // 換畫面後�
 
 function reset() {
   sums = [];
-  reading.hidden = true;
+  output.hidden = reading.hidden = true;
   main.style.minHeight = '';
   scrollTo(0, 0);
   board.classList.add('old');
@@ -303,6 +346,17 @@ button.addEventListener('click', async () => {
     status.textContent = `${text}。${finish()}`;
     lock();
   }
+});
+
+copy.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(copyText.textContent);
+    copy.textContent = status.textContent = '已複製';
+  } catch {  // 瀏覽器不允許時，改為選取文字，讓使用者自己複製
+    getSelection().selectAllChildren(copyText);
+    status.textContent = '無法自動複製，已選取文字';
+  }
+  setTimeout(() => { copy.textContent = '複製'; }, 2000);
 });
 </script>
 </body>

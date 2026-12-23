@@ -48,6 +48,27 @@ assert.equal(moving([9, 9, 9, 9, 9, 9]), '初九九二九三九四九五上九�
 assert.equal(moving([6, 6, 6, 6, 6, 7]).includes('用'), false);
 assert.equal(moving([9, 6, 9, 6, 9, 6]), '初九六二九三六四九五上六');
 
+// 主要看哪幾條：0 到 6 個動爻，各取來源與爻題（卦辭則取開頭兩字）
+const focus = sums => divine(sums).focus.items.map(([label, p]) => `${label} ${p[0].slice(0, 2)}`);
+assert.deepEqual(focus([7, 7, 7, 8, 8, 8]), ['本卦地天泰・卦辭 小往']);
+assert.deepEqual(focus([7, 7, 9, 8, 8, 8]), ['本卦地天泰・爻辭 九三']);
+assert.deepEqual(focus([9, 7, 7, 8, 6, 8]), ['本卦地天泰・爻辭 六五', '本卦地天泰・爻辭 初九']);
+assert.deepEqual(focus([9, 9, 9, 8, 8, 8]), ['本卦地天泰・卦辭 小往', '變卦坤為地・卦辭 元亨']);
+assert.deepEqual(focus([9, 7, 9, 6, 8, 6]), ['變卦火水未濟・爻辭 九二', '變卦火水未濟・爻辭 六五']);
+assert.deepEqual(focus([9, 9, 9, 6, 8, 6]), ['變卦火地晉・爻辭 六五']);
+assert.deepEqual(focus([9, 9, 9, 6, 6, 6]), ['變卦天地否・卦辭 否之']);
+assert.deepEqual(focus([9, 9, 9, 9, 9, 9]), ['本卦乾為天・爻辭 用九']);
+assert.deepEqual(focus([6, 6, 6, 6, 6, 6]), ['本卦坤為地・爻辭 用六']);
+// 說明裡點名的那一爻，就是排第一的那條
+for (const s of [[9, 7, 7, 8, 6, 8], [9, 7, 9, 6, 8, 6], [9, 9, 9, 6, 8, 6]]) {
+  const { why, items } = divine(s).focus;
+  assert.ok(why.includes(items[0][1][0].slice(0, 2)), why);
+}
+
+// 可複製的文字
+assert.equal(divine([7, 7, 9, 8, 8, 6]).text, '本卦地天泰，變卦山澤損，變爻九三、上六');
+assert.equal(divine([7, 7, 7, 7, 7, 7]).text, '本卦乾為天，六爻皆靜，無變卦');
+
 // 本卦與變卦（初爻在前）
 const names = sums => { const { from, to } = divine(sums); return [from.name, to && to.name]; };
 assert.deepEqual(names([7, 7, 9, 8, 8, 8]), ['地天泰', '地澤臨']);
