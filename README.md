@@ -2,7 +2,7 @@
 
 用手機瀏覽器就能玩的占卜小工具：<https://kylelin2000.github.io/divination/>
 
-每個工具一個資料夾，程式都在各自的 `index.html`（卜卦的卦爻辭另放在 `iching/texts.js`，塔羅牌的牌義另放在 `tarot/cards.js`、牌面圖在 `tarot/cards/`），沒有外部套件，也不需要建置。
+每個工具一個資料夾，程式都在各自的 `index.html`（卜卦的卦爻辭另放在 `iching/texts.js`，塔羅牌的牌義與解說另放在 `tarot/cards.js`、`tarot/learn.js`，牌面圖在 `tarot/cards/`），沒有外部套件，也不需要建置。
 
 ## 占星骰子（`astro-dice/`）
 
@@ -31,6 +31,10 @@
 
 - 抽過的牌不放回，正位、逆位各半；亂數來自 `crypto.getRandomValues`，每張牌的機率相同。
 - 每張牌的正位、逆位各附三個關鍵字與一句說明，為自行撰寫，各家說法不同，僅供參考。
+- 「這張牌怎麼看」分四步說明：看圖、拆結構（花色＋數字）、看正逆位、放回問題；每張牌附一句給自己的反問。
+- 抽三張時多一段「三張一起看」，指出大牌、花色、數字、人物牌與逆位的組合。
+- 「牌卡圖鑑」可以不抽牌直接瀏覽全部的牌。
+- 解說為自行撰寫，花色與數字採現代常見的入門說法，各家不同。
 - 翻完後可以一鍵複製結果文字。
 - 牌面是 1909 年偉特牌（Rider–Waite–Smith，Pamela Colman Smith 繪），掃描來自 Wikimedia Commons 的 [Geldard 分類](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(Geldard))，牌背是[玫瑰與百合](https://commons.wikimedia.org/wiki/File:Waite–Smith_Tarot_Roses_and_Lilies_cropped.jpg)，皆標示為公有領域；經 [mixvlad/TarotCards](https://github.com/mixvlad/TarotCards/tree/1017b5b692d0466567d530cf627d2bafc848ca62) 取得，縮為寬 400 像素的 WebP。圖檔不在 MIT 授權範圍內。
 - 測試：`node tarot/test.mjs`

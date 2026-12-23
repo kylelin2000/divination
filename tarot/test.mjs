@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
-const logic = read('cards.js') + read('index.html').match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
-const { CARDS, SPREADS, below, draw, summary } =
-  new Function(logic + '; return { CARDS, SPREADS, below, draw, summary };')();
+const logic = read('cards.js') + read('learn.js') + read('index.html').match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
+const { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, summary, explain, steps, ask, together } =
+  new Function(logic + '; return { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, summary, explain, steps, ask, together };')();
 
 // 78 張，順序要和圖檔編號一致：大牌 22 張，再來四個花色各 14 張
-const RANKS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '侍者', '騎士', '王后', '國王'];
+const NUMBERS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '侍者', '騎士', '王后', '國王'];
 const MAJOR = '愚者 魔術師 女祭司 皇后 皇帝 教皇 戀人 戰車 力量 隱者 命運之輪 正義 吊人 死神 節制 惡魔 高塔 星星 月亮 太陽 審判 世界'.split(' ');
 assert.deepEqual(CARDS.map(c => c.name),
-  [...MAJOR, ...['權杖', '聖杯', '寶劍', '錢幣'].flatMap(suit => RANKS.map(rank => suit + rank))]);
+  [...MAJOR, ...['權杖', '聖杯', '寶劍', '錢幣'].flatMap(suit => NUMBERS.map(rank => suit + rank))]);
 
 // 牌義：關鍵字是三個不重複的兩字詞，說明是一句完整的話
 for (const c of CARDS) for (const side of [c.upright, c.reversed]) {
@@ -38,6 +38,31 @@ const fixed = (place, name, way) => ({ place, card: find(name), title: `${name}�
 assert.equal(summary([fixed('', '星星', '正位')]), '星星（正位）');
 assert.equal(summary([fixed('現況', '聖杯三', '正位'), fixed('阻礙', '寶劍七', '逆位'), fixed('建議', '星星', '正位')]),
   '現況：聖杯三（正位），阻礙：寶劍七（逆位），建議：星星（正位）');
+
+// 解說：每張牌都有畫面線索與連結，畫面裡要提到該花色的東西，避免行序錯位；花色、數字、位置都有對應的說明
+assert.equal(LOOKS.split('\n').filter(Boolean).length, 78);
+for (const c of CARDS) for (const s of [c.look, c.why]) assert.match(s, /^[\u4e00-\u9fff，、；。]+。$/, c.name);
+assert.equal(new Set(CARDS.map(c => c.look)).size, 78);
+assert.deepEqual(Object.keys(RANKS), NUMBERS);
+assert.deepEqual(CARDS.slice(22).map(c => c.suit + c.rank), CARDS.slice(22).map(c => c.name));
+CARDS.slice(22).forEach(c => assert.ok(SUITS[c.suit] && RANKS[c.rank], c.name));
+const ITEM = { 權杖: /權杖|木棒/, 聖杯: /杯/, 寶劍: /劍/, 錢幣: /錢幣|拱門/ };
+for (const c of CARDS.slice(22)) assert.match(c.look, ITEM[c.suit], c.name);
+for (const place of Object.values(SPREADS).flat()) assert.equal(PLACES[place].ask.split('…').length, 2);
+assert.equal(explain(find('錢幣二'))[1][1].startsWith('錢幣談工作、金錢、身體與日常；「二」是兩者之間的平衡與選擇。'), true);
+assert.equal(explain(find('星星'))[1][1].startsWith('大牌第 17 號，'), true);
+const pick = (name, place, reversed = false) => ({ place, reversed, card: find(name), ...find(name)[reversed ? 'reversed' : 'upright'] });
+assert.deepEqual(steps(pick('星星', '建議', true)).map(s => s[0]), ['看圖', '拆結構', '看正逆位', '放回問題']);
+assert.match(steps(pick('星星', '建議', true))[2][1], /^正位是「希望、療癒、信心」。逆位是同一股力量/);
+assert.equal(ask(pick('錢幣二', '現況', true)), '你現在的處境裡，哪裡看得到「失衡、忙亂、透支」？');
+
+// 三張一起看：每種提示各一例，取冒號前面
+const seen3 = (...cards) => together(cards.map(([n, r]) => pick(n, '現況', r))).map(s => s.split('：')[0]);
+assert.deepEqual(seen3(['愚者'], ['星星'], ['世界']), ['三張都是大牌', '三張都是正位']);
+assert.deepEqual(seen3(['愚者'], ['星星', true], ['聖杯一']), ['有兩張大牌，「愚者」、「星星」', '只有「星星」是逆位']);
+assert.deepEqual(seen3(['聖杯三', true], ['聖杯五', true], ['星星']), ['只有「星星」是大牌', '兩張聖杯', '有兩張逆位，「聖杯三」、「聖杯五」']);
+assert.deepEqual(seen3(['聖杯三', true], ['寶劍三', true], ['錢幣三', true]), ['沒有大牌', '三張「三」', '三張都是逆位']);
+assert.deepEqual(seen3(['權杖王后'], ['寶劍王后'], ['權杖二']), ['沒有大牌', '兩張權杖', '兩張人物牌，「權杖王后」、「寶劍王后」', '三張都是正位']);
 
 // 抽牌：張數與位置依牌陣，同一次不重複，牌義與正逆位相符
 assert.equal(draw('1').length, 1);

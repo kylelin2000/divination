@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>塔羅牌</title>
-<meta name="description" content="從七十八張偉特牌抽一張或三張，附正逆位牌義">
+<meta name="description" content="從七十八張偉特牌抽一張或三張，附正逆位牌義與解讀方法">
 <meta property="og:title" content="塔羅牌">
-<meta property="og:description" content="從七十八張偉特牌抽一張或三張，附正逆位牌義">
+<meta property="og:description" content="從七十八張偉特牌抽一張或三張，附正逆位牌義與解讀方法">
 <meta name="theme-color" content="#f1f6f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10201b" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='1' width='16' height='22' rx='3' fill='%234fa577'/%3E%3Cpath fill='%23fff' d='M12 6l1.7 4.3L18 12l-4.3 1.7L12 18l-1.7-4.3L6 12l4.3-1.7z'/%3E%3C/svg%3E">
@@ -32,9 +32,13 @@ h1 { font-size: 1.125rem; text-align: center; letter-spacing: .15em; }
   position: absolute; left: 4px; top: max(12px, env(safe-area-inset-top)); margin-top: -10px;
   padding: 12px; font-size: .875rem; line-height: 20px; color: var(--muted); text-decoration: none;
 }
+.home.right { left: auto; right: 4px; }
 .home:focus-visible { outline: 3px solid var(--fg); outline-offset: -3px; }
 .guide { margin-top: 8px; text-align: center; color: var(--muted); }
 main { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 12px; padding: 12px 0; }
+#play { display: contents; }
+#play[hidden] { display: none; }
+h1:focus { outline: none; }
 .spread { display: flex; justify-content: center; gap: 8px; margin-top: 12px; padding: 0; border: 0; transition: opacity .2s; }
 .spread:disabled { opacity: .5; }
 .spread label {
@@ -61,6 +65,27 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 .reading h2 { font-size: 1.25rem; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
 .reading h2:first-child { margin-top: 0; }
 .words { font-weight: 700; }
+.tip { margin-top: 8px; }
+.ask { margin-top: 8px; padding-left: 12px; border-left: 3px solid var(--btn); }
+details { margin-top: 4px; }
+summary { min-height: 44px; padding: 8px 0; color: var(--link); cursor: pointer; }
+summary:focus-visible, #gallery a:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+h3 { margin-top: 12px; font-size: .875rem; font-weight: 400; color: var(--muted); }
+details h3:first-of-type { margin-top: 0; }
+#gallery { margin-top: 16px; line-height: 1.7; }
+#gallery h2 { margin-top: 32px; font-size: 1.25rem; color: var(--btn); }
+#gallery a { color: var(--link); }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+dt { font-weight: 700; }
+dd { margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; margin-top: 12px; }
+.grid a { min-width: 0; text-align: center; font-size: .875rem; line-height: 1.5; text-decoration: none; }
+.grid img, .big img { display: block; width: 100%; aspect-ratio: 400 / 686; border-radius: 6px; background: var(--bg2); box-shadow: 0 0 0 1px var(--line); }
+#gallery .grid a { color: var(--fg); }
+#gallery button.big { display: block; width: 200px; min-height: 0; margin: 0 auto; padding: 0; background: none; }
+#gallery .side-name { margin-top: 24px; }
+.pages { display: flex; justify-content: space-between; margin-top: 24px; }
+.pages a { padding: 12px 0; }
 .note { margin-top: 24px; font-size: .875rem; color: var(--muted); }
 button {
   width: 100%; min-height: 56px; border: 0; border-radius: 16px;
@@ -100,7 +125,9 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 </head>
 <body>
 <a class="home" href="../">‹ 首頁</a>
-<h1>塔羅牌</h1>
+<a class="home right" href="#all">牌卡圖鑑</a>
+<h1 tabindex="-1">塔羅牌</h1>
+<div id="play">
 <p class="guide">先在心裡想好一個問題，再翻牌</p>
 <fieldset class="spread" aria-label="牌陣">
 <label><input type="radio" name="spread" value="1" checked>單張</label>
@@ -110,16 +137,20 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <div class="output" hidden><p class="text"></p><button type="button" class="copy">複製</button></div>
 <section class="reading" hidden></section>
 <button type="button" id="draw">翻牌</button>
+</div>
+<section id="gallery" hidden></section>
 <p class="sr" role="status"></p>
 <dialog aria-label="放大的牌面"><button type="button" aria-label="關閉"><img alt=""></button></dialog>
 
 <script src="cards.js"></script>
+<script src="learn.js"></script>
 <!-- 純資料與計算，不碰 DOM；test.mjs 會直接取出這一段來測 -->
 <script id="logic">
 const CARDS = TEXTS.split('\n').filter(Boolean).map((row, i) => {
-  const [name, ...rest] = row.split('|');
+  const [name, ...rest] = row.split('|'), [look, why] = LOOKS.split('\n').filter(Boolean)[i].split('|');
+  const suit = i < 22 ? null : name.slice(0, 2), rank = suit && name.slice(2);  // 大牌沒有花色
   return {
-    name,
+    name, look, why, suit, rank,
     image: `cards/${String(i).padStart(2, '0')}.webp`,
     upright: { words: rest[0], text: rest[1] },
     reversed: { words: rest[2], text: rest[3] },
@@ -144,6 +175,43 @@ function draw(count) {
 }
 const label = ({ place, title }) => (place && `${place}：`) + title;
 const summary = hand => hand.map(label).join('，');  // 可複製的文字
+
+// 一張牌的前兩步：看圖、拆結構，每步是 [標題, 說明]
+function explain(card) {
+  const parts = card.suit
+    ? `${card.suit}談${SUITS[card.suit]}；「${card.rank}」是${RANKS[card.rank]}。`
+    : `大牌第 ${CARDS.indexOf(card)} 號，談的是人生的重要主題。`;
+  return [['看圖', card.look], ['拆結構', parts + card.why]];
+}
+// 抽到的牌再加兩步：正逆位、放回位置
+const steps = ({ card, reversed, place }) => [
+  ...explain(card),
+  ['看正逆位', reversed ? `正位是「${card.upright.words}」。${WAYS.逆位}` : WAYS.正位],
+  ['放回問題', PLACES[place].about],
+];
+const ask = ({ place, words }) => PLACES[place].ask.replace('…', words);
+
+// 三張一起看：大牌、花色、數字、人物、逆位各看一次，沒有特別的就不提
+function together(hand) {
+  const names = list => list.map(h => `「${h.card.name}」`).join('、');
+  const minors = hand.filter(h => h.card.suit), majors = hand.filter(h => !h.card.suit), turned = hand.filter(h => h.reversed);
+  const people = minors.filter(h => h.card.rank.length > 1);
+  const repeated = (list, key) => list.map(h => list.filter(o => o.card[key] === h.card[key])).find(g => g.length > 1);
+  const suit = repeated(minors, 'suit'), rank = repeated(minors.filter(h => !people.includes(h)), 'rank');
+  return [
+    ['沒有大牌：談的多半是日常、可以自己調整的事。',
+     `只有${names(majors)}是大牌：它通常是這次的重點，先從它看起。`,
+     `有兩張大牌，${names(majors)}：這件事對你有份量，不只是一時的小事。`,
+     '三張都是大牌：你正碰到重要的人生主題，不必急著一次解決。'][majors.length],
+    suit && `${suit.length === 3 ? '三' : '兩'}張${suit[0].card.suit}：重心在${SUITS[suit[0].card.suit]}。`,
+    rank && `${rank.length === 3 ? '三' : '兩'}張「${rank[0].card.rank}」：同一個主題重複出現，也就是${RANKS[rank[0].card.rank]}。`,
+    people.length > 1 && `${people.length === 3 ? '三' : '兩'}張人物牌，${names(people)}：可能是身邊的人，也可能是你的不同面貌。`,
+    ['三張都是正位：力量表現得比較直接，照牌面的意思讀就好。',
+     `只有${names(turned)}是逆位：先看看這裡是卡住了、過頭了，還是正在鬆開。`,
+     `有兩張逆位，${names(turned)}：有些力量還不順，從比較好調整的那張開始。`,
+     '三張都是逆位：可能還沒準備好，先整理自己，不急著行動。'][turned.length],
+  ].filter(Boolean);
+}
 </script>
 
 <script>
@@ -193,12 +261,17 @@ async function turn(i) {
   open.setAttribute('aria-label', `放大${title}`);
 }
 
+const list = items => items.map(([title, text]) => `<h3>${title}</h3><p>${text}</p>`).join('');
+
 function finish() {
   main.style.minHeight = `${main.offsetHeight}px`;  // 固定高度，下方多出文字時牌面不跳動
   copyText.textContent = summary(hand);
   copy.textContent = '複製';
   output.hidden = false;
-  reading.innerHTML = hand.map(h => `<h2>${label(h)}</h2><p class="words">${h.words}</p><p>${h.text}</p>`).join('')
+  reading.innerHTML = hand.map(h => `<h2>${label(h)}</h2><p class="words">${h.words}</p><p>${h.text}</p><p class="ask">${ask(h)}</p>
+    <details><summary>這張牌怎麼看</summary>${list(steps(h))}</details>`).join('')
+    + (hand.length > 1 ? `<h2>三張一起看</h2>${together(hand).map(t => `<p class="tip">${t}</p>`).join('')}
+      <p class="ask">試著串成一句話：我現在＿＿，被＿＿擋住，可以先試著＿＿。</p>` : '')
     + '<p class="note">牌義為自行撰寫的簡要說明，各家說法不同，僅供參考。</p>';
   reading.hidden = false;
   guide.textContent = '這是你抽到的牌';
@@ -242,12 +315,15 @@ button.addEventListener('click', async () => {
 table.addEventListener('click', e => {
   const card = e.target.closest('.card'), i = [...table.children].indexOf(card?.parentElement);
   if (i < 0 || i >= shown) return;
-  const img = dialog.querySelector('img');
-  img.src = hand[i].card.image;
-  img.alt = hand[i].title;
-  img.classList.toggle('turned', hand[i].reversed);
-  dialog.showModal();
+  zoom(hand[i].card.image, hand[i].title, hand[i].reversed);
 });
+function zoom(src, alt, reversed) {
+  const img = dialog.querySelector('img');
+  img.src = src;
+  img.alt = alt;
+  img.classList.toggle('turned', reversed);
+  dialog.showModal();
+}
 dialog.addEventListener('click', () => dialog.close());
 
 copy.addEventListener('click', async () => {
@@ -259,6 +335,46 @@ copy.addEventListener('click', async () => {
     status.textContent = '無法自動複製，已選取文字';
   }
   setTimeout(() => { copy.textContent = '複製'; }, 2000);
+});
+
+// 牌卡圖鑑：網址 #all 是全部的牌，#card-7 是其中一張，其他都是抽牌；切換時抽到一半的牌會留著
+const play = $('#play'), gallery = $('#gallery'), heading = $('h1'), back = $('.home'), toAll = $('.right');
+const GROUPS = [['大牌', '人生的重要主題', CARDS.slice(0, 22)], ...Object.entries(SUITS).map(([suit, about]) => [suit, about, CARDS.filter(c => c.suit === suit)])];
+const all = () => `<p>七十八張牌分成二十二張大牌，和四種花色各十四張的小牌。小牌的意思大多可以用「花色＋數字」推出來，不用硬背。</p>
+  <details><summary>數字與人物代表什麼</summary><dl>${Object.entries(RANKS).map(([rank, about]) => `<dt>${rank}</dt><dd>${about}</dd>`).join('')}</dl></details>
+  ${GROUPS.map(([name, about, cards]) => `<h2>${name}</h2><p>${about}</p><div class="grid">${cards.map(c =>
+    `<a href="#card-${CARDS.indexOf(c)}"><img src="${c.image}" alt="" loading="lazy">${c.name}</a>`).join('')}</div>`).join('')}`;
+const one = i => `<button type="button" class="big" aria-label="放大${CARDS[i].name}"><img src="${CARDS[i].image}" alt=""></button>
+  ${list(explain(CARDS[i]))}
+  ${['upright', 'reversed'].map(side => `<h2 class="side-name">${side === 'upright' ? '正位' : '逆位'}</h2><p class="words">${CARDS[i][side].words}</p><p>${CARDS[i][side].text}</p>`).join('')}
+  <p class="note">${WAYS.逆位}</p>
+  <nav class="pages" aria-label="上一張與下一張">${[[i - 1, '‹ '], [i + 1, '']].map(([n, arrow]) => CARDS[n] ? `<a href="#card-${n}">${arrow}${CARDS[n].name}${arrow ? '' : ' ›'}</a>` : '<span></span>').join('')}</nav>`;
+
+let view = '';
+const scrolls = {};  // 各畫面離開時的捲動位置，回來時還原
+history.scrollRestoration = 'manual';
+addEventListener('scroll', () => { scrolls[view] = scrollY; });
+function route() {
+  const n = location.hash.match(/^#card-(\d+)$/)?.[1], card = CARDS[n];
+  const previous = view;
+  view = card ? 'card' : location.hash === '#all' ? 'all' : '';
+  if (view === previous && !card) return;
+  play.hidden = !!view;
+  gallery.hidden = !view;
+  toAll.hidden = !!view;
+  gallery.innerHTML = card ? one(+n) : view ? all() : '';
+  heading.textContent = card ? card.name : view ? '牌卡圖鑑' : '塔羅牌';
+  document.title = view ? `${heading.textContent}｜塔羅牌` : '塔羅牌';
+  [back.href, back.textContent] = card ? ['#all', '‹ 圖鑑'] : view ? ['#draw-cards', '‹ 抽牌'] : ['../', '‹ 首頁'];
+  status.textContent = '';
+  heading.focus({ preventScroll: true });
+  scrollTo(0, card ? 0 : scrolls[view] ?? 0);
+}
+addEventListener('hashchange', route);
+if (location.hash) route();
+gallery.addEventListener('click', e => {
+  const n = location.hash.slice(6);
+  if (e.target.closest('.big')) zoom(CARDS[n].image, CARDS[n].name, false);
 });
 </script>
 </body>
