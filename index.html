@@ -11,12 +11,12 @@
 <style>
 :root {
   color-scheme: light dark;
-  --bg: #f7f7f3; --bg2: #e8eff3; --line: #b0bec3; --fg: #22303a; --muted: #55636b; --card: #fff; --press: #e6ecef;
+  --bg: #f7f7f3; --bg2: #e8eff3; --line: #b0bec3; --fg: #22303a; --muted: #55636b; --card: #fff; --press: #e6ecef; --info: #dfedf3;
   --sea: #14657d; --mountain: #8a5710; --forest: #2c6e49;  /* 與各工具頁的主色相同 */
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #141c22; --bg2: #0d1a26; --line: #3f515c; --fg: #eef2f3; --muted: #a7b4ba; --card: #1e2b33; --press: #2b3b45;
+    --bg: #141c22; --bg2: #0d1a26; --line: #3f515c; --fg: #eef2f3; --muted: #a7b4ba; --card: #1e2b33; --press: #2b3b45; --info: #17323f;
     --sea: #74c7d9; --mountain: #e6bd7a; --forest: #8ccb9b;
   }
 }
@@ -24,7 +24,7 @@
 body {
   background: linear-gradient(var(--bg), var(--bg2)) no-repeat var(--bg2); color: var(--fg);  /* 山間的霧到海面的藍 */
   font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-  max-width: 480px; margin: 0 auto; padding: max(32px, env(safe-area-inset-top)) 16px 32px;
+  max-width: 480px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 32px;
 }
 h1 { font-size: 1.5rem; text-align: center; letter-spacing: .15em; }
 .intro { margin: 12px 0 24px; text-align: center; line-height: 1.7; }
@@ -54,14 +54,29 @@ h1 { font-size: 1.5rem; text-align: center; letter-spacing: .15em; }
 h2 { font-size: 1.25rem; }
 .tool h2 { color: var(--accent); }
 p { margin-top: 4px; color: var(--muted); }
+.info {  /* 隱私說明，放在最上面 */
+  display: flex; gap: 10px; margin-bottom: 24px; padding: 12px 14px;
+  border: 1px solid var(--sea); border-radius: 12px; background: var(--info); font-size: .875rem; line-height: 1.6;
+}
+.info svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--sea); stroke-width: 2; stroke-linecap: round; }
+.info h2 { font-size: 1rem; line-height: 22px; color: var(--sea); }
+.info p { color: var(--fg); }
 .tool .fit { color: var(--fg); }
 .tips { margin-top: 32px; line-height: 1.7; }
 .tips ul { margin-top: 8px; padding-left: 1.25em; color: var(--muted); }
-.tips li, .tips p { margin-top: 8px; }
+.tips li { margin-top: 8px; }
 .tips strong { color: var(--fg); }
 </style>
 </head>
 <body>
+<aside class="info" aria-labelledby="privacy">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.01"/></svg>
+<div>
+<h2 id="privacy">你的占卜只有你知道</h2>
+<p>結果只在你的手機上產生，不會儲存，也不會傳給我們，關掉頁面就消失了。想留下來，記得先複製。</p>
+<p>如果把內容貼給 AI，就會依那家 AI 的隱私規定處理。</p>
+</div>
+</aside>
 <h1>占卜小工具</h1>
 <p class="intro"><span>先靜下來，想好一個問題，再開始。</span><span>占卜不替你做決定，只是陪你把問題想清楚。</span></p>
 <svg class="scene" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
@@ -83,11 +98,6 @@ p { margin-top: 4px; color: var(--muted); }
 <li><strong>結果是提示，不是定論</strong>：覺得不準也沒關係，最了解情況的人還是你。</li>
 <li><strong>重要的事找對的人</strong>：健康、法律、金錢的決定，請以專業意見為準。</li>
 </ul>
-</section>
-<section class="tips">
-<h2>你的占卜只有你知道</h2>
-<p>結果只在你的手機上產生，不會儲存，也不會傳給我們，關掉頁面就消失了。想留下來，記得先複製。</p>
-<p>如果把內容貼給 AI，就會依那家 AI 的隱私規定處理。</p>
 </section>
 </main>
 </body>
