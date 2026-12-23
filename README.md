@@ -12,6 +12,15 @@
 - 亂數來自 `crypto.getRandomValues`，每一面的機率都是 1/12。
 - 測試：`node astro-dice/test.mjs`
 
+## 周易卜卦（`iching/`）
+
+三枚銅錢擲六次，由下往上得出六爻；老陰、老陽為動爻，陰陽互換後得到變卦。
+
+- 字面算 2、背面算 3，總和 6 老陰、7 少陽、8 少陰、9 老陽，機率為 1/8、3/8、3/8、1/8。
+- 結果附卦名與關鍵字，僅供參考；目前不含卦辭與爻辭。
+- 卦名與關鍵字參考[曾老師教室](https://www.i-ching.asia/)的逐卦解說核對，關鍵字為自行摘寫。
+- 測試：`node iching/test.mjs`
+
 ## 本機預覽
 
 `python3 -m http.server 8000`，再打開 <http://localhost:8000>

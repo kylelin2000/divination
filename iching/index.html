@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>周易卜卦</title>
+<meta name="description" content="用三枚銅錢擲六次，得出本卦與變卦">
+<meta property="og:title" content="周易卜卦">
+<meta property="og:description" content="用三枚銅錢擲六次，得出本卦與變卦">
+<meta name="theme-color" content="#f5f3fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14121f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='%237448c8' stroke-width='4' d='M2 5h20M2 12h8M14 12h8M2 19h20'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f3fa; --fg: #221d33; --muted: #665f7a; --btn: #4a2f96; --btn-fg: #fff; --move: #b3261e; --empty: #ddd8ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14121f; --fg: #f1eefb; --muted: #a59dbd; --btn: #c9b6ff; --btn-fg: #1d1436; --move: #ff9d85; --empty: #2c2840; }
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  position: relative; min-height: 100vh; min-height: 100svh;
+  max-width: 480px; margin: 0 auto;
+  display: flex; flex-direction: column;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+}
+h1 { font-size: 1.125rem; text-align: center; letter-spacing: .15em; }
+.home {  /* 上下留白撐出好按的範圍，不佔版面高度 */
+  position: absolute; left: 4px; top: max(12px, env(safe-area-inset-top)); margin-top: -10px;
+  padding: 12px; font-size: .875rem; line-height: 20px; color: var(--muted); text-decoration: none;
+}
+.home:focus-visible { outline: 3px solid var(--fg); outline-offset: -3px; }
+.guide { margin-top: 8px; text-align: center; color: var(--muted); }
+main { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 12px; padding: 12px 0; }
+.coins { display: flex; justify-content: center; gap: 20px; perspective: 600px; }
+.coin { position: relative; width: 72px; height: 72px; transform-style: preserve-3d; }
+.coin span {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%;
+  background: #d9a441; color: #2b1d00; border: 4px solid #a87418; font-size: 1.75rem; font-weight: 700;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.coin span + span { background: #b9822a; border-color: #7d530c; transform: rotateX(180deg); }
+.board { display: grid; grid-template-columns: auto 1fr 1.25em 1fr; column-gap: 8px; align-items: center; text-align: center; transition: opacity .2s; }
+.board.old { opacity: .6; }  /* 上一題的結果，留到下次擲錢 */
+.label { font-size: .875rem; color: var(--muted); }
+.name { font-size: 1.5rem; font-weight: 700; line-height: 1.5; min-height: 1.5em; margin-bottom: 4px; white-space: nowrap; }
+.words { font-size: .875rem; line-height: 1.5; min-height: 1.5em; margin-top: 4px; }
+.yao { display: flex; height: 14px; margin: 7px 0; color: var(--empty); }
+.yao i { flex: 1; background: currentColor; }
+.yao.on { color: var(--fg); }
+.yao.yin { gap: 18%; }
+.yao.move, .mark { color: var(--move); }
+.mark { font-weight: 700; line-height: 1; }
+button {
+  width: 100%; min-height: 56px; border: 0; border-radius: 16px;
+  background: var(--btn); color: var(--btn-fg);
+  font: inherit; font-size: 1.25rem; font-weight: 700; letter-spacing: .1em;
+  cursor: pointer; touch-action: manipulation;
+}
+button.next {  /* 擲完後縮小成外框按鈕，減少誤觸；上下 margin 補足高度，版面不跳動 */
+  width: auto; min-height: 44px; margin: 6px auto; padding: 0 24px;
+  background: none; color: var(--btn); border: 2px solid; font-size: 1rem;
+}
+button[aria-disabled=true] { opacity: .6; }
+button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .board { transition: none; } }
+</style>
+</head>
+<body>
+<a class="home" href="../">‹ 首頁</a>
+<h1>周易卜卦</h1>
+<p class="guide">先在心裡想好一個問題，再擲錢</p>
+<main>
+<div class="coins" aria-hidden="true"></div>
+<div class="board" aria-hidden="true"></div>
+</main>
+<button type="button">擲第 1 爻</button>
+<p class="sr" role="status"></p>
+
+<!-- 純資料與計算，不碰 DOM；test.mjs 會直接取出這一段來測 -->
+<script id="logic">
+// 八卦的三爻，由下往上，1 為陽、0 為陰
+const TRIGRAMS = { 天: '111', 澤: '110', 火: '101', 雷: '100', 風: '011', 水: '010', 山: '001', 地: '000' };
+// 六十四卦，依通行本卦序：卦名、上卦下卦、關鍵字
+const HEXAGRAMS = `乾 天天 剛健、開創、自強
+坤 地地 柔順、包容、承載
+屯 水雷 初生、艱難、積累
+蒙 山水 啟蒙、學習、未明
+需 水天 等待、耐心、時機
+訟 天水 爭執、退讓、慎始
+師 地水 紀律、領導、動員
+比 水地 親近、結盟、互助
+小畜 風天 小積、蓄力、暫緩
+履 天澤 謹慎、守禮、踏實
+泰 地天 通達、交流、和順
+否 天地 阻塞、隔閡、守正
+同人 天火 合群、共識、同心
+大有 火天 豐收、富足、分享
+謙 地山 謙虛、低調、平衡
+豫 雷地 喜悅、準備、鼓舞
+隨 澤雷 跟隨、順應、變通
+蠱 山風 積弊、整頓、革新
+臨 地澤 親臨、督導、擔當
+觀 風地 觀察、反省、示範
+噬嗑 火雷 決斷、除障、明辨
+賁 山火 修飾、外表、文采
+剝 山地 剝落、衰退、靜守
+復 地雷 回歸、重啟、轉機
+無妄 天雷 真誠、自然、勿貪
+大畜 山天 蓄積、涵養、厚實
+頤 山雷 滋養、慎言、修身
+大過 澤風 過度、非常、承擔
+坎 水水 險阻、警覺、守信
+離 火火 光明、依附、熱情
+咸 澤山 感應、吸引、真心
+恆 雷風 持久、穩定、堅持
+遯 天山 退避、保全、遠離
+大壯 雷天 強盛、氣勢、節制
+晉 火地 晉升、進展、光明
+明夷 地火 受傷、隱忍、藏光
+家人 風火 家庭、分工、溫暖
+睽 火澤 分歧、對立、求同
+蹇 水山 困難、止步、求援
+解 雷水 緩解、脫困、寬恕
+損 山澤 減少、付出、取捨
+益 風雷 增益、助人、進取
+夬 澤天 決斷、分明、公開
+姤 天風 相遇、意外、防微
+萃 澤地 聚集、會合、凝聚
+升 地風 上升、成長、漸進
+困 澤水 受困、匱乏、堅忍
+井 水風 滋養、修整、恆常
+革 澤火 改革、轉變、更新
+鼎 火風 創新、建立、穩固
+震 雷雷 震動、驚醒、警惕
+艮 山山 停止、沉靜、界線
+漸 風山 漸進、循序、穩步
+歸妹 雷澤 衝動、名分、失衡
+豐 雷火 豐盛、高峰、把握
+旅 火山 漂泊、過客、謹慎
+巽 風風 謙遜、順從、滲透
+兌 澤澤 喜悅、交談、分享
+渙 風水 離散、化解、重聚
+節 水澤 節制、規範、適度
+中孚 風澤 誠信、感動、信任
+小過 雷山 小事、謹慎、低調
+既濟 水火 完成、守成、防變
+未濟 火水 未完、希望、審慎`.split('\n').map(row => {
+  const [name, [up, down], words] = row.split(' ');
+  return {
+    name: up === down ? `${name}為${up}` : up + down + name,
+    words,
+    bits: TRIGRAMS[down] + TRIGRAMS[up],  // 由初爻到上爻
+  };
+});
+
+// 三枚銅錢，字面算 2、背面算 3；一枚用一個隨機 bit
+function toss() {
+  const [b] = crypto.getRandomValues(new Uint8Array(1));
+  return [b & 1, b >> 1 & 1, b >> 2 & 1].map(n => n + 2);
+}
+const sum = coins => coins.reduce((a, b) => a + b);
+// 三枚總和對應的爻
+const YAO = {
+  6: { name: '老陰', yang: 0, mark: '×' },
+  7: { name: '少陽', yang: 1, mark: '' },
+  8: { name: '少陰', yang: 0, mark: '' },
+  9: { name: '老陽', yang: 1, mark: '○' },
+};
+const find = bits => HEXAGRAMS.find(h => h.bits === bits.join(''));
+// 六個總和（初爻在前）→ 本卦與變卦；沒有動爻時變卦為 null
+function divine(sums) {
+  const lines = sums.map(n => YAO[n]);
+  return {
+    from: find(lines.map(l => l.yang)),
+    to: lines.some(l => l.mark) ? find(lines.map(l => l.mark ? 1 - l.yang : l.yang)) : null,
+  };
+}
+</script>
+
+<script>
+const $ = s => document.querySelector(s);
+const button = $('button'), status = $('[role=status]'), guide = $('.guide'), board = $('.board');
+const PLACES = ['初', '二', '三', '四', '五', '上'], PROMPT = guide.textContent;
+
+$('.coins').innerHTML = '<div class="coin"><span>字</span><span>背</span></div>'.repeat(3);
+const coins = [...document.querySelectorAll('.coin')];
+const angle = side => side === 3 ? 180 : 0;  // 背面要翻半圈
+const now = [2, 2, 2];
+
+board.innerHTML = `<i></i><div class="label">本卦</div><i></i><div class="label">變卦</div>
+  <i></i><div class="name"></div><i></i><div class="name"></div>
+  ${[5, 4, 3, 2, 1, 0].map(i => `<div class="label">${PLACES[i]}</div><div class="yao"></div><div class="mark"></div><div class="yao"></div>`).join('')}
+  <i></i><div class="words"></div><i></i><div class="words"></div>`;
+const names = board.querySelectorAll('.name'), words = board.querySelectorAll('.words');
+const marks = [...board.querySelectorAll('.mark')].reverse();  // 畫面由上往下，資料由初爻開始
+const yaos = [...board.querySelectorAll('.yao')];
+const left = yaos.filter((_, i) => i % 2 === 0).reverse(), right = yaos.filter((_, i) => i % 2).reverse();
+
+function draw(el, yang, move) {  // yang 為 null 表示還沒擲
+  el.className = `yao${yang === null ? '' : ' on'}${yang === 0 ? ' yin' : ''}${move ? ' move' : ''}`;
+  el.innerHTML = yang === 0 ? '<i></i><i></i>' : '<i></i>';
+}
+function clear() {
+  board.classList.remove('old');
+  [...left, ...right].forEach(el => draw(el, null));
+  [...marks, ...names, ...words].forEach(el => { el.textContent = ''; });
+}
+clear();
+
+// 先決定結果，動畫只是翻到那一面
+function flip(el, i, side, animate) {
+  const from = angle(now[i]), to = angle(side);
+  now[i] = side;
+  el.style.transform = `rotateX(${to}deg)`;
+  return animate && el.animate(
+    [{ transform: `translateY(0) rotateX(${from}deg)` },
+     { transform: `translateY(-28px) rotateX(${(from + to + 1080) / 2}deg)`, offset: .5 },
+     { transform: `translateY(0) rotateX(${to + 1080}deg)` }],
+    { duration: 700 + i * 120, easing: 'ease-out' }).finished;
+}
+
+function finish() {
+  const { from, to } = divine(sums);
+  names[0].textContent = from.name;
+  words[0].textContent = from.words;
+  names[1].textContent = to ? to.name : '無變卦';
+  words[1].textContent = to ? to.words : '六爻皆靜';
+  if (to) sums.forEach((n, i) => draw(right[i], +to.bits[i], YAO[n].mark));
+  const moving = PLACES.filter((_, i) => YAO[sums[i]].mark).map(p => `${p}爻`).join('、');
+  guide.textContent = moving ? `動爻：${moving}` : '六爻皆靜，無變卦';
+  button.textContent = '問下一個問題';
+  button.classList.add('next');
+  return `本卦${from.name}：${from.words}。` + (to ? `動爻：${moving}。變卦${to.name}：${to.words}` : '六爻皆靜，無變卦');
+}
+
+// 流程：引導 → 擲六次 → 結果 → 按「問下一個問題」回到引導
+let sums = [], busy = false, lockedUntil = 0;
+const lock = () => { lockedUntil = performance.now() + 600; };  // 換畫面後短暫不收點擊，避免連點直接重擲
+
+function reset() {
+  sums = [];
+  board.classList.add('old');
+  guide.textContent = status.textContent = PROMPT;
+  button.textContent = '擲第 1 爻';
+  button.classList.remove('next');
+  lock();
+}
+
+button.addEventListener('click', async () => {
+  if (busy || performance.now() < lockedUntil) return;
+  if (sums.length === 6) return reset();
+  if (!sums.length) clear();
+  const result = toss(), i = sums.length, yao = YAO[sum(result)];
+  const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  busy = true;
+  button.setAttribute('aria-disabled', 'true');
+  status.textContent = '';
+  await Promise.all(coins.map((el, k) => flip(el, k, result[k], animate)));
+  busy = false;
+  button.removeAttribute('aria-disabled');
+  sums.push(sum(result));
+  draw(left[i], yao.yang, yao.mark);
+  marks[i].textContent = yao.mark;
+  const text = `${PLACES[i]}爻：${yao.name}${yao.mark && (yao.yang ? '，陽變陰' : '，陰變陽')}`;
+  if (sums.length < 6) {
+    guide.textContent = status.textContent = text;
+    button.textContent = `擲第 ${i + 2} 爻`;
+  } else {
+    status.textContent = `${text}。${finish()}`;
+    lock();
+  }
+});
+</script>
+</body>
+</html>
