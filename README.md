@@ -42,6 +42,14 @@
 - 牌面是 1909 年偉特牌（Rider–Waite–Smith，Pamela Colman Smith 繪），掃描來自 Wikimedia Commons 的 [Geldard 分類](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(Geldard))，牌背是[玫瑰與百合](https://commons.wikimedia.org/wiki/File:Waite–Smith_Tarot_Roses_and_Lilies_cropped.jpg)，皆標示為公有領域；經 [mixvlad/TarotCards](https://github.com/mixvlad/TarotCards/tree/1017b5b692d0466567d530cf627d2bafc848ca62) 取得，縮為寬 400 像素的 WebP。圖檔不在 MIT 授權範圍內。
 - 測試：`node tarot/test.mjs`
 
+## 隱私
+
+- 不用註冊，也不需要輸入你的問題。
+- 不使用 cookie，沒有廣告，也沒有追蹤工具。
+- 占卜結果不會儲存或傳送，關掉頁面就消失。
+- 網站放在 GitHub Pages，[GitHub 會因安全需要記錄訪客的 IP 位址](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)。
+- 貼給 AI 的內容，會依那家 AI 的隱私規定處理。
+
 ## 版號
 
 每個工具各有版號，寫在該工具 `index.html` 最下方的「版本」那一行，用台灣日期：`2026.12.23`；同一天再次更新依序加 `-2`、`-3`。
