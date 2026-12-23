@@ -15,10 +15,10 @@
   color-scheme: light dark;
   --bg: #f5f3fa; --fg: #221d33; --muted: #665f7a; --btn: #4a2f96; --btn-fg: #fff;
   /* R = 五邊形外接圓半徑；整顆骰子直徑約 3.3R */
-  --R: max(24px, min(5.4vh, 11.5vw, 52px));
+  --R: max(24px, min(5.8vh, 11.5vw, 52px));
 }
 @supports (height: 1svh) {
-  :root { --R: max(24px, min(5.4svh, 11.5vw, 52px)); }
+  :root { --R: max(24px, min(5.8svh, 11.5vw, 52px)); }
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #14121f; --fg: #f1eefb; --muted: #a59dbd; --btn: #c9b6ff; --btn-fg: #1d1436; }
@@ -65,7 +65,7 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 }
 .output.off { visibility: hidden; }
 .output.old .text { opacity: .6; }
-.text { flex: 1; min-height: 4.5em; font-size: .875rem; line-height: 1.5; white-space: pre-line; -webkit-user-select: text; user-select: text; }
+.text { flex: 1; font-size: 1.125rem; line-height: 1.5; -webkit-user-select: text; user-select: text; }
 button {
   width: 100%; min-height: 56px; border: 0; border-radius: 16px;
   background: var(--btn); color: var(--btn-fg);
@@ -278,9 +278,8 @@ button.addEventListener('click', async () => {
   done = true;
   button.textContent = '問下一個問題';
   button.classList.add('next');
-  const lines = dice.map(die => die.faces[die.now].slice(0, 2).join('：'));
-  status.textContent = lines.join('。');
-  text.textContent = lines.join('\n');
+  status.textContent = dice.map(die => die.faces[die.now].slice(0, 2).join('：')).join('。');
+  text.textContent = dice.map(die => die.faces[die.now][0]).join('');
   copy.textContent = '複製';
   output.classList.remove('off', 'old');
   lock();
