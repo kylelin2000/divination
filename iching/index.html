@@ -7,20 +7,20 @@
 <meta name="description" content="用三枚銅錢擲六次，得出本卦與變卦">
 <meta property="og:title" content="周易卜卦">
 <meta property="og:description" content="用三枚銅錢擲六次，得出本卦與變卦">
-<meta name="theme-color" content="#f2f6fc" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c1626" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='%23f0922e' stroke-width='4' d='M2 5h20M2 12h8M14 12h8M2 19h20'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f1f6f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10201b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='%234fa577' stroke-width='4' d='M2 5h20M2 12h8M14 12h8M2 19h20'/%3E%3C/svg%3E">
 <style>
 :root {
   color-scheme: light dark;
-  --bg: #f2f6fc; --fg: #14233b; --muted: #52627c; --btn: #b04600; --btn-fg: #fff; --link: #1457a8; --move: #b04600; --empty: #d3deee;
+  --bg: #f1f6f0; --bg2: #e2eff3; --line: #8fb3ab; --fg: #17302c; --muted: #4c625c; --btn: #2c6e49; --btn-fg: #fff; --link: #14657d; --move: #8a5710; --empty: #cbdcd7;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0c1626; --fg: #eef3fb; --muted: #9fb1cc; --btn: #ff9f45; --btn-fg: #2a1400; --link: #7db8ff; --move: #ff9f45; --empty: #22324c; }
+  :root { --bg: #10201b; --bg2: #0a1c2a; --line: #3d6763; --fg: #edf3ec; --muted: #a3b8b0; --btn: #8ccb9b; --btn-fg: #0d2417; --link: #74c7d9; --move: #e6bd7a; --empty: #21383a; }
 }
 * { box-sizing: border-box; margin: 0; }
 body {
-  background: var(--bg); color: var(--fg);
+  background: linear-gradient(var(--bg), var(--bg2)) no-repeat var(--bg2); color: var(--fg);  /* 由森林到海 */
   font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   position: relative; min-height: 100vh; min-height: 100svh;
   max-width: 480px; margin: 0 auto;
@@ -39,10 +39,10 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 .coin { position: relative; width: 72px; height: 72px; transform-style: preserve-3d; }
 .coin span {
   position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%;
-  background: #2c68cd; color: #fff; border: 4px solid #7db8ff;  /* 字為陰，藍色 */ font-size: 1.75rem; font-weight: 700;
+  background: #1e7498; color: #fff; border: 4px solid #74c7d9;  /* 字為陰，海 */ font-size: 1.75rem; font-weight: 700;
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
 }
-.coin span + span { background: #f5912d; color: #2a1400; border-color: #ffc58a;  /* 人頭為陽，橘色 */ transform: rotateX(180deg); }
+.coin span + span { background: #deb87a; color: #2b2010; border-color: #f3dcb2;  /* 人頭為陽，山 */ transform: rotateX(180deg); }
 .coin svg { width: 40px; fill: currentColor; }
 .legend { margin-top: 10px; text-align: center; font-size: .875rem; color: var(--muted); }
 .board { display: grid; grid-template-columns: auto 1fr 1.25em 1fr; column-gap: 8px; align-items: center; text-align: center; transition: opacity .2s; }
@@ -58,14 +58,14 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 .mark { font-weight: 700; line-height: 1; }
 .output {
   display: flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 8px 8px 8px 12px;
-  border: 1px solid var(--link); border-radius: 12px;
+  border: 1px solid var(--line); border-radius: 12px;
 }
 .output[hidden] { display: none; }
 .text { flex: 1; line-height: 1.5; -webkit-user-select: text; user-select: text; }
-.focus { padding: 16px; margin-bottom: 24px; border: 2px solid var(--link); border-radius: 16px; }
+.focus { padding: 16px; margin-bottom: 24px; border: 2px solid var(--btn); border-radius: 16px; }
 .reading { margin-bottom: 24px; line-height: 1.7; }
-.reading h2 { font-size: 1.25rem; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--empty); }
-.reading .focus h2 { margin: 0; padding: 0; border: 0; color: var(--link); }
+.reading h2 { font-size: 1.25rem; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.reading .focus h2 { margin: 0; padding: 0; border: 0; color: var(--btn); }
 .reading h3 { font-size: .875rem; font-weight: 400; color: var(--muted); margin-top: 12px; }
 .reading h3.moving { color: var(--move); }
 .classic { font-size: 1.125rem; font-weight: 700; }

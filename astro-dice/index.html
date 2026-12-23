@@ -7,13 +7,13 @@
 <meta name="description" content="一次擲出行星、星座、宮位三顆十二面骰">
 <meta property="og:title" content="占星骰子">
 <meta property="og:description" content="一次擲出行星、星座、宮位三顆十二面骰">
-<meta name="theme-color" content="#f2f6fc" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c1626" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-52 -52 104 104'%3E%3Cpath fill='%23f0922e' d='M0-50 47.6-15.5 29.4 40.5-29.4 40.5-47.6-15.5z'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f1f6f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10201b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-52 -52 104 104'%3E%3Cpath fill='%234fa577' d='M0-50 47.6-15.5 29.4 40.5-29.4 40.5-47.6-15.5z'/%3E%3C/svg%3E">
 <style>
 :root {
   color-scheme: light dark;
-  --bg: #f2f6fc; --fg: #14233b; --muted: #52627c; --btn: #b04600; --btn-fg: #fff; --link: #1457a8;
+  --bg: #f1f6f0; --bg2: #e2eff3; --line: #8fb3ab; --fg: #17302c; --muted: #4c625c; --btn: #2c6e49; --btn-fg: #fff; --link: #14657d;
   /* R = 五邊形外接圓半徑；整顆骰子直徑約 3.3R */
   --R: max(24px, min(5.8vh, 11.5vw, 52px));
 }
@@ -21,11 +21,11 @@
   :root { --R: max(24px, min(5.8svh, 11.5vw, 52px)); }
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0c1626; --fg: #eef3fb; --muted: #9fb1cc; --btn: #ff9f45; --btn-fg: #2a1400; --link: #7db8ff; }
+  :root { --bg: #10201b; --bg2: #0a1c2a; --line: #3d6763; --fg: #edf3ec; --muted: #a3b8b0; --btn: #8ccb9b; --btn-fg: #0d2417; --link: #74c7d9; }
 }
 * { box-sizing: border-box; margin: 0; }
 body {
-  background: var(--bg); color: var(--fg);
+  background: linear-gradient(var(--bg), var(--bg2)) no-repeat var(--bg2); color: var(--fg);  /* 由森林到海 */
   font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   position: relative; min-height: 100vh; min-height: 100svh;
   max-width: 480px; margin: 0 auto;
@@ -61,7 +61,7 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 .result.off { opacity: 0; }
 .output {  /* 一開始就留好位置，結果出現時版面不跳動；下方留白，避免複製時碰到擲骰按鈕 */
   display: flex; align-items: center; gap: 8px; margin-bottom: 32px; padding: 8px 8px 8px 12px;
-  border: 1px solid var(--link); border-radius: 12px;
+  border: 1px solid var(--line); border-radius: 12px;
 }
 .output.off { visibility: hidden; }
 .output.old .text { opacity: .6; }
@@ -101,7 +101,7 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 const ring = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 // 每一面：名稱、關鍵字、符號
 const DICE = [
-  { label: '行星', hint: '什麼力量', color: [245, 145, 45], ink: '#2a1400', faces: [
+  { label: '行星', hint: '什麼力量', color: [222, 184, 122], ink: '#2b2010', faces: [
     ['太陽', '自我、目標、活力', ring(12, 12, 8.5) + ring(12, 12, .8)],
     ['月亮', '情緒、需求、安全', 'M15 3.5A9 9 0 1 0 15 20.5A10 10 0 0 1 15 3.5Z'],
     ['水星', '思考、溝通、資訊', ring(12, 10, 4) + 'M8 2a4 4 0 0 0 8 0M12 14v8M8.5 18h7'],
@@ -115,7 +115,7 @@ const DICE = [
     ['北交點', '成長、方向、陌生', ring(6.5, 17.5, 2.5) + ring(17.5, 17.5, 2.5) + 'M8.3 15.7C4 11 5 4 12 4S20 11 15.7 15.7'],
     ['南交點', '習慣、過去、熟悉', ring(6.5, 6.5, 2.5) + ring(17.5, 6.5, 2.5) + 'M8.3 8.3C4 13 5 20 12 20S20 13 15.7 8.3'],
   ] },
-  { label: '星座', hint: '什麼方式', color: [44, 104, 205], ink: '#fff', faces: [
+  { label: '星座', hint: '什麼方式', color: [48, 128, 86], ink: '#fff', faces: [
     ['牡羊座', '主動、勇敢、衝動', 'M6.8 9C5.5 9.3 4.3 8.6 4 7C3.5 5 5 3 7.5 3C10 3 12 5 12 10V21M17.2 9C18.5 9.3 19.7 8.6 20 7C20.5 5 19 3 16.5 3C14 3 12 5 12 10'],
     ['金牛座', '穩定、務實、固執', ring(12, 15.5, 5.5) + 'M5 3c1 5 3.5 7 7 7s6-2 7-7'],
     ['雙子座', '靈活、好奇、多變', 'M5 3.5c4 2.5 10 2.5 14 0M5 20.5c4-2.5 10-2.5 14 0M9 5.2v13.6M15 5.2v13.6'],
@@ -129,7 +129,7 @@ const DICE = [
     ['水瓶座', '創新、獨立、疏離', 'M3 10l3.6-3.5l3.6 3.5l3.6-3.5l3.6 3.5L21 6.5M3 17l3.6-3.5l3.6 3.5l3.6-3.5l3.6 3.5L21 13.5'],
     ['雙魚座', '同理、想像、逃避', 'M6 3c4 5 4 13 0 18M18 3c-4 5-4 13 0 18M4.5 12h15'],
   ] },
-  { label: '宮位', hint: '什麼領域', color: [135, 198, 248], ink: '#0a1f3a',
+  { label: '宮位', hint: '什麼領域', color: [30, 116, 152], ink: '#fff',
     faces: [
       '自己、外表、開始',
       '金錢、財物、價值觀',
