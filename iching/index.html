@@ -56,6 +56,16 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 .yao.yin { gap: 18%; }
 .yao.move, .mark { color: var(--move); }
 .mark { font-weight: 700; line-height: 1; }
+.reading { margin-bottom: 24px; line-height: 1.7; }
+.reading h2 { font-size: 1.25rem; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--empty); }
+.reading h2:first-child { margin-top: 0; }
+.reading h3 { font-size: .875rem; font-weight: 400; color: var(--muted); margin-top: 12px; }
+.reading h3.moving { color: var(--move); }
+.classic { font-size: 1.125rem; font-weight: 700; }
+.classic + .plain { margin-bottom: 12px; }
+.reading a { display: inline-block; padding: 8px 0; color: var(--btn); }
+.reading a:focus-visible { outline: 3px solid var(--fg); }
+.note { font-size: .875rem; color: var(--muted); }
 button {
   width: 100%; min-height: 56px; border: 0; border-radius: 16px;
   background: var(--btn); color: var(--btn-fg);
@@ -80,9 +90,11 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <div><div class="coins" aria-hidden="true"></div><p class="legend">人頭為陽，字為陰</p></div>
 <div class="board" aria-hidden="true"></div>
 </main>
+<section class="reading" hidden></section>
 <button type="button">擲第 1 爻</button>
 <p class="sr" role="status"></p>
 
+<script src="texts.js"></script>
 <!-- 純資料與計算，不碰 DOM；test.mjs 會直接取出這一段來測 -->
 <script id="logic">
 // 八卦的三爻，由下往上，1 為陽、0 為陰
@@ -151,11 +163,13 @@ const HEXAGRAMS = `乾 天天 剛健、開創、自強
 中孚 風澤 誠信、感動、信任
 小過 雷山 小事、謹慎、低調
 既濟 水火 完成、守成、防變
-未濟 火水 未完、希望、審慎`.split('\n').map(row => {
+未濟 火水 未完、希望、審慎`.split('\n').map((row, i) => {
   const [name, [up, down], words] = row.split(' ');
+  const [id, judgment, ...lines] = TEXTS.split('\n\n')[i].split('\n').map(s => s.split('|'));
   return {
     name: up === down ? `${name}為${up}` : up + down + name,
     words,
+    id, judgment, lines,  // 文章編號、卦辭、各爻爻辭，都是 [原文, 白話]
     bits: TRIGRAMS[down] + TRIGRAMS[up],  // 由初爻到上爻
   };
 });
@@ -174,11 +188,13 @@ const YAO = {
   9: { name: '老陽', yang: 1, mark: '○' },
 };
 const find = bits => HEXAGRAMS.find(h => h.bits === bits.join(''));
-// 六個總和（初爻在前）→ 本卦與變卦；沒有動爻時變卦為 null
+// 六個總和（初爻在前）→ 本卦、變卦、動爻爻辭；沒有動爻時變卦為 null
 function divine(sums) {
-  const lines = sums.map(n => YAO[n]);
+  const lines = sums.map(n => YAO[n]), from = find(lines.map(l => l.yang));
   return {
-    from: find(lines.map(l => l.yang)),
+    from,
+    // 第七條是乾、坤才有的用九、用六，六爻全動時才看
+    moving: from.lines.filter((_, i) => i < 6 ? lines[i].mark : lines.every(l => l.mark)),
     to: lines.some(l => l.mark) ? find(lines.map(l => l.mark ? 1 - l.yang : l.yang)) : null,
   };
 }
@@ -186,7 +202,7 @@ function divine(sums) {
 
 <script>
 const $ = s => document.querySelector(s);
-const button = $('button'), status = $('[role=status]'), guide = $('.guide'), board = $('.board');
+const main = $('main'), button = $('button'), status = $('[role=status]'), guide = $('.guide'), board = $('.board'), reading = $('.reading');
 const PLACES = ['初', '二', '三', '四', '五', '上'], PROMPT = guide.textContent;
 
 $('.coins').innerHTML = '<div class="coin"><span>字</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M2.5 22a9.5 8 0 0 1 19 0z"/></svg></span></div>'.repeat(3);
@@ -226,8 +242,16 @@ function flip(el, i, side, animate) {
     { duration: 700 + i * 120, easing: 'ease-out' }).finished;
 }
 
+const passage = ([text, plain]) => `<p class="classic">${text}</p><p class="plain">${plain}</p>`;
+const section = (label, h, moving = []) => `<h2>${label}：${h.name}</h2><h3>卦辭</h3>${passage(h.judgment)}
+  ${moving.length ? `<h3 class="moving">動爻</h3>${moving.map(passage).join('')}` : ''}
+  <a href="https://www.i-ching.asia/?p=${h.id}" target="_blank" rel="noopener">曾老師教室的${h.name}解說 ↗</a>`;
+
 function finish() {
-  const { from, to } = divine(sums);
+  const { from, to, moving: passages } = divine(sums);
+  main.style.minHeight = `${main.offsetHeight}px`;  // 固定高度，下方多出文字時卦象不跳動
+  reading.innerHTML = section('本卦', from, passages) + (to ? section('變卦', to) : '') + '<p class="note">白話為簡要意譯，僅供參考。</p>';
+  reading.hidden = false;
   names[0].textContent = from.name;
   words[0].textContent = from.words;
   names[1].textContent = to ? to.name : '無變卦';
@@ -237,7 +261,7 @@ function finish() {
   guide.textContent = moving ? `動爻：${moving}` : '六爻皆靜，無變卦';
   button.textContent = '問下一個問題';
   button.classList.add('next');
-  return `本卦${from.name}：${from.words}。` + (to ? `動爻：${moving}。變卦${to.name}：${to.words}` : '六爻皆靜，無變卦');
+  return `本卦${from.name}：${from.words}。` + (to ? `動爻：${moving}。變卦${to.name}：${to.words}` : '六爻皆靜，無變卦') + '。下方有卦辭與爻辭';
 }
 
 // 流程：引導 → 擲六次 → 結果 → 按「問下一個問題」回到引導
@@ -246,6 +270,9 @@ const lock = () => { lockedUntil = performance.now() + 600; };  // 換畫面後�
 
 function reset() {
   sums = [];
+  reading.hidden = true;
+  main.style.minHeight = '';
+  scrollTo(0, 0);
   board.classList.add('old');
   guide.textContent = status.textContent = PROMPT;
   button.textContent = '擲第 1 爻';

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('index.html', import.meta.url), 'utf8');
-const logic = html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
+const texts = readFileSync(new URL('texts.js', import.meta.url), 'utf8');
+const logic = texts + html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
 const { HEXAGRAMS, YAO, toss, sum, divine } =
   new Function(logic + '; return { HEXAGRAMS, YAO, toss, sum, divine };')();
 
@@ -22,6 +23,30 @@ for (let i = 0; i < 64; i += 2) {
   const pair = turned === a ? [...a].map(b => 1 - b).join('') : turned;
   assert.equal(HEXAGRAMS[i + 1].bits, pair, HEXAGRAMS[i].name);
 }
+
+// 卦辭與爻辭：每卦六爻，乾、坤多一條；爻題的九、六要和卦象的陰陽相符
+HEXAGRAMS.forEach((h, i) => {
+  assert.match(h.id[0], /^\d+$/);
+  const titles = [...h.bits].map((b, k) => {
+    const n = b === '1' ? '九' : '六';
+    return k === 0 ? `初${n}` : k === 5 ? `上${n}` : n + '二三四五'[k - 1];
+  });
+  if (i < 2) titles.push(['用九', '用六'][i]);
+  assert.deepEqual(h.lines.map(l => l[0].split('：')[0]), titles, h.name);
+  for (const l of [h.judgment, ...h.lines]) {
+    assert.equal(l.length, 2, h.name);
+    for (const s of l) assert.match(s, /^[\u3400-\u9fff，。；：、？「」]+[。？]$/, h.name);
+  }
+});
+assert.equal(new Set(HEXAGRAMS.map(h => h.id[0])).size, 64);
+
+// 動爻爻辭；六爻全動時，乾、坤加上用九、用六
+const moving = sums => divine(sums).moving.map(l => l[0].split('：')[0]).join('');
+assert.equal(moving([7, 7, 9, 8, 8, 6]), '九三上六');
+assert.equal(moving([7, 7, 7, 7, 7, 7]), '');
+assert.equal(moving([9, 9, 9, 9, 9, 9]), '初九九二九三九四九五上九用九');
+assert.equal(moving([6, 6, 6, 6, 6, 7]).includes('用'), false);
+assert.equal(moving([9, 6, 9, 6, 9, 6]), '初九六二九三六四九五上六');
 
 // 本卦與變卦（初爻在前）
 const names = sums => { const { from, to } = divine(sums); return [from.name, to && to.name]; };
