@@ -50,12 +50,17 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 .face text { fill: var(--ink); font-size: 44px; font-weight: 700; text-anchor: middle; }
 .label { font-size: .875rem; color: var(--muted); }
 .result { font-size: min(13vw, 60px); font-weight: 700; line-height: 1.2; white-space: nowrap; transition: opacity .2s; }
+.result.old { opacity: .5; }  /* 上一題的結果，留到下次擲骰 */
 .result.off { opacity: 0; }
 button {
   width: 100%; min-height: 56px; border: 0; border-radius: 16px;
   background: var(--btn); color: var(--btn-fg);
   font: inherit; font-size: 1.25rem; font-weight: 700; letter-spacing: .1em;
   cursor: pointer; touch-action: manipulation;
+}
+button.next {  /* 擲完後縮小成外框按鈕，減少誤觸；上下 margin 補足高度，版面不跳動 */
+  width: auto; min-height: 44px; margin: 6px auto; padding: 0 24px;
+  background: none; color: var(--btn); border: 2px solid; font-size: 1rem;
 }
 button[aria-disabled=true] { opacity: .6; }
 button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
@@ -199,18 +204,19 @@ function spin(die, to, ms) {
 }
 function show(die) {
   die.result.textContent = die.faces[die.now][0];
-  die.result.classList.remove('off');
+  die.result.classList.remove('off', 'old');
 }
 
 // 流程：引導 → 擲骰 → 結果 → 按「問下一個問題」回到引導
 let busy = false, done = false, lockedUntil = 0;
-const lock = () => { lockedUntil = performance.now() + 600; };  // 換畫面後短暫不收點擊，避免連點洗掉結果或直接重擲
+const lock = () => { lockedUntil = performance.now() + 600; };  // 換畫面後短暫不收點擊，避免連點直接重擲
 
 function reset() {
   done = false;
-  dice.forEach(die => { die.result.textContent = '—'; });
+  dice.forEach(die => die.result.classList.add('old'));
   guide.classList.remove('off');
   button.textContent = '擲骰';
+  button.classList.remove('next');
   status.textContent = guide.textContent;
   lock();
 }
@@ -232,6 +238,7 @@ button.addEventListener('click', async () => {
   }
   done = true;
   button.textContent = '問下一個問題';
+  button.classList.add('next');
   status.textContent = dice.map(die => die.faces[die.now][0]).join('、');
   lock();
 });
