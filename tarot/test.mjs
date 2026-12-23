@@ -4,8 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const logic = read('cards.js') + read('learn.js') + read('index.html').match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
-const { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, summary, explain, steps, ask, together, prompt } =
-  new Function(logic + '; return { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, summary, explain, steps, ask, together, prompt };')();
+const { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, summary, explain, steps, ask, together, prompt, PLANETS, SIGNS, SUIT_ELEMENT, STAR_OF, STAR_GROUPS, astrology } =
+  new Function(logic + '; return { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, summary, explain, steps, ask, together, prompt, PLANETS, SIGNS, SUIT_ELEMENT, STAR_OF, STAR_GROUPS, astrology };')();
 
 // 78 張，順序要和圖檔編號一致：大牌 22 張，再來四個花色各 14 張
 const NUMBERS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '侍者', '騎士', '王后', '國王'];
@@ -55,6 +55,28 @@ const pick = (name, place, reversed = false) => ({ place, reversed, card: find(n
 assert.deepEqual(steps(pick('星星', '建議', true)).map(s => s[0]), ['看圖', '拆結構', '看正逆位', '放回問題']);
 assert.match(steps(pick('星星', '建議', true))[2][1], /^正位是「希望、療癒、信心」。逆位是同一股力量/);
 assert.equal(ask(pick('錢幣二', '現況', true)), '你現在的處境裡，哪裡看得到「失衡、忙亂、透支」？');
+
+// 占星對應：小牌二到十從牡羊座開始，行星照火星、太陽、金星、水星、月亮、土星、木星循環，花色跟著元素走
+const CYCLE = '火星 太陽 金星 水星 月亮 土星 木星'.split(' '), bySuit = Object.keys(SUIT_ELEMENT);
+for (let i = 0; i < 36; i++) {
+  const sign = Math.floor(i / 3), { planet, sign: got } = astrology(find(bySuit[sign % 4] + NUMBERS[1 + i % 9]));
+  assert.deepEqual([planet, got], [CYCLE[i % 7], Object.keys(SIGNS)[sign]]);
+}
+assert.deepEqual(CARDS.slice(0, 22).map(c => STAR_OF[c.name].stars.join()),
+  '風 水星 月亮 金星 牡羊座 金牛座 雙子座 巨蟹座 獅子座 處女座 木星 天秤座 水 天蠍座 射手座 摩羯座 火星 水瓶座 雙魚座 太陽 火 土星'.split(' '));
+assert.deepEqual(Object.entries(STAR_OF).filter(([, s]) => s.modern).map(([n, s]) => n + s.modern), ['愚者天王星', '吊人海王星', '審判冥王星']);
+assert.equal(Object.keys(STAR_OF).length, 58);
+for (const c of CARDS) assert.match(astrology(c).why, /^[\u4e00-\u9fff，、；。「」]+。$/, c.name);
+assert.equal(astrology(find('權杖六')).title, '木星在獅子座');
+assert.equal(astrology(find('權杖六')).words, '木星是擴張、幸運、信念；獅子座是自信、慷慨、驕傲。');
+assert.equal(astrology(find('聖杯王后')).why, '聖杯屬水，巨蟹座、天蠍座、雙魚座都在這個花色裡。人物牌對應哪個星座，各家說法不同，這裡只看元素。');
+// 依星座排列：每張牌剛好出現一次，每個星座四張，獅子座照段落排
+assert.equal(new Set(STAR_GROUPS.flatMap(g => g[2])).size, 78);
+assert.deepEqual(STAR_GROUPS.map(g => g[2].length), [...Array(12).fill(4), 7, 6, 5, 6, 6]);
+assert.deepEqual(STAR_GROUPS[4][2].map(c => c.name), ['力量', '權杖五', '權杖六', '權杖七']);
+// 關鍵字和占星骰子一致
+const dice = read('../astro-dice/index.html');
+for (const [name, words] of Object.entries({ ...PLANETS, ...SIGNS })) assert.ok(dice.includes(`['${name}', '${words}'`), name);
 
 // 三張一起看：每種提示各一例，取冒號前面
 const seen3 = (...cards) => together(cards.map(([n, r]) => pick(n, '現況', r))).map(s => s.split('：')[0]);

@@ -85,6 +85,13 @@ dd { margin: 0; }
 .grid a { min-width: 0; text-align: center; font-size: .875rem; line-height: 1.5; text-decoration: none; }
 .grid img, .big img { display: block; width: 100%; aspect-ratio: 400 / 686; border-radius: 6px; background: var(--bg2); box-shadow: 0 0 0 1px var(--line); }
 #gallery .grid a { color: var(--fg); }
+.grid small { display: block; font-size: .8125rem; color: var(--muted); }
+.sorts { display: flex; gap: 24px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.sorts a { padding: 10px 0; border-bottom: 3px solid transparent; text-decoration: none; }
+.sorts a[aria-current] { border-color: var(--btn); font-weight: 700; }
+#gallery .sorts a:not([aria-current]) { color: var(--muted); }
+table { width: 100%; margin: 12px 0; border-collapse: collapse; font-size: .875rem; text-align: center; }
+th, table td { padding: 8px 2px; border: 1px solid var(--line); }
 #gallery button.big { display: block; width: 200px; min-height: 0; margin: 0 auto; padding: 0; background: none; }
 #gallery .side-name { margin-top: 24px; }
 .pages { display: flex; justify-content: space-between; margin-top: 24px; }
@@ -151,7 +158,7 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <button type="button" id="draw">翻牌</button>
 </div>
 <section id="gallery" hidden></section>
-<p class="version">版本 2026.12.23-4</p>
+<p class="version">版本 2026.12.24</p>
 <p class="sr" role="status"></p>
 <dialog aria-label="放大的牌面"><button type="button" aria-label="關閉"><img alt=""></button></dialog>
 
@@ -186,6 +193,31 @@ function draw(count) {
     return { place, card, reversed, title: `${card.name}（${reversed ? '逆位' : '正位'}）`, ...(reversed ? card.reversed : card.upright) };
   });
 }
+// 牌的占星對應：行星、星座或元素，stars 是有的那幾個
+const signs = Object.keys(SIGNS), elementOf = sign => Object.keys(ELEMENTS)[signs.indexOf(sign) % 4];
+const STAR_OF = Object.fromEntries(STARS.split('\n').filter(Boolean).map(row => {
+  const [name, stars, why, modern] = row.split('|');
+  return [name, { stars: stars.split('、'), why, modern }];
+}));
+function astrology(card) {
+  const { stars, why, modern } = STAR_OF[card.name] ?? {
+    stars: [SUIT_ELEMENT[card.suit]],
+    why: `${card.suit}屬${SUIT_ELEMENT[card.suit]}，${signs.filter(s => elementOf(s) === SUIT_ELEMENT[card.suit]).join('、')}都在這個花色裡。`
+      + (card.rank === '一' ? '「一」是整個元素的起點，不分星座。' : '人物牌對應哪個星座，各家說法不同，這裡只看元素。'),
+  };
+  const words = { ...PLANETS, ...SIGNS, ...ELEMENTS }, star = stars[0];
+  return {
+    planet: PLANETS[star] && star, sign: stars.find(s => SIGNS[s]), element: ELEMENTS[star] && star, why, modern,
+    title: stars.length > 1 ? stars.join('在') : ELEMENTS[star] ? `${star}元素` : star,
+    words: stars.map(s => `${s}是${words[s]}`).join('；') + '。',
+  };
+}
+// 依占星分組：十二星座各一張大牌加三張小牌（照星座的前、中、後段），再來是對應行星的大牌，最後是只看元素的牌
+const STAR_GROUPS = [
+  ...signs.map(sign => [sign, `${elementOf(sign)}象。${SIGNS[sign]}。`, CARDS.filter(c => astrology(c).sign === sign)]),
+  ['行星', '這七張大牌各對應一顆行星。', CARDS.filter(c => !astrology(c).sign && astrology(c).planet)],
+  ...Object.keys(ELEMENTS).map(e => [`${e}元素`, `${ELEMENTS[e]}。`, CARDS.filter(c => astrology(c).element === e)]),
+];
 const label = ({ place, title }) => (place && `${place}：`) + title;
 const summary = hand => hand.map(label).join('，');  // 可複製的文字
 // 給 AI 的提問，最後留給使用者補上問題
@@ -370,35 +402,57 @@ copy.addEventListener('click', async () => {
   setTimeout(() => { copy.textContent = '複製'; }, 2000);
 });
 
-// 牌卡圖鑑：網址 #all 是全部的牌，#card-7 是其中一張，其他都是抽牌；切換時抽到一半的牌會留著
+// 牌卡圖鑑：網址 #all 是依牌組排列，#stars 是依星座排列，#card-7 是其中一張，其他都是抽牌；切換時抽到一半的牌會留著
 const play = $('#play'), gallery = $('#gallery'), heading = $('h1'), back = $('.home'), toAll = $('.right');
 const GROUPS = [['大牌', '人生的重要主題', CARDS.slice(0, 22)], ...Object.entries(SUITS).map(([suit, about]) => [suit, about, CARDS.filter(c => c.suit === suit)])];
-const all = () => `<p>七十八張牌分成二十二張大牌，和四種花色各十四張的小牌。小牌的意思大多可以用「花色＋數字」推出來，不用硬背。</p>
+const lists = [['all', '依牌組'], ['stars', '依星座']];
+const sorts = now => `<nav class="sorts" aria-label="排列方式">${lists.map(([id, name]) => `<a href="#${id}"${id === now ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>`;
+const thumb = (c, extra = '') => `<a href="#card-${CARDS.indexOf(c)}"><img src="${c.image}" alt="" loading="lazy">${c.name}${extra && `<small>${extra}</small>`}</a>`;
+const all = () => `${sorts('all')}<p>七十八張牌分成二十二張大牌，和四種花色各十四張的小牌。小牌的意思大多可以用「花色＋數字」推出來，不用硬背。</p>
   <details><summary>數字與人物代表什麼</summary><dl>${Object.entries(RANKS).map(([rank, about]) => `<dt>${rank}</dt><dd>${about}</dd>`).join('')}</dl></details>
-  ${GROUPS.map(([name, about, cards]) => `<h2>${name}</h2><p>${about}</p><div class="grid">${cards.map(c =>
-    `<a href="#card-${CARDS.indexOf(c)}"><img src="${c.image}" alt="" loading="lazy">${c.name}</a>`).join('')}</div>`).join('')}`;
+  ${GROUPS.map(([name, about, cards]) => `<h2>${name}</h2><p>${about}</p><div class="grid">${cards.map(c => thumb(c)).join('')}</div>`).join('')}`;
+const SOURCE = '占星對應採十九世紀末黃金黎明會的系統，是塔羅出現幾百年後才加上的，各家說法不同，當成延伸閱讀就好。';
+// 花色配數字，查得到是哪個星座
+const RULE = [['二到四', 0], ['五到七', 1], ['八到十', 2]];
+const stars = () => `${sorts('stars')}<p>熟悉星座的話，可以從這裡認牌。小牌二到十是一張星座表：花色決定元素，數字決定是哪個星座。</p>
+  <table><thead><tr><td></td>${RULE.map(([ranks]) => `<th scope="col">${ranks}</th>`).join('')}</tr></thead><tbody>${Object.entries(SUIT_ELEMENT).map(([suit, e]) =>
+    `<tr><th scope="row">${suit}・${e}</th>${RULE.map(([, n]) => `<td>${astrology(CARDS.find(c => c.name === suit + '二五八'[n])).sign}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <p>每個星座再分成前、中、後三段，各有一顆行星，就是牌名下面寫的那顆。行星不用背，看到再理解就好。</p>
+  ${STAR_GROUPS.map(([name, about, cards]) => `<h2>${name}</h2><p>${about}</p><div class="grid">${cards.map(c =>
+    thumb(c, astrology(c).planet ?? (c.suit ? '' : '大牌'))).join('')}</div>`).join('')}
+  <p class="note">${SOURCE}</p>`;
+// 單張牌的「從占星看」
+function starlight(card) {
+  const { title, words, why, modern, sign } = astrology(card), family = CARDS.filter(c => sign && c !== card && astrology(c).sign === sign);
+  return `<h2 class="side-name">從占星看</h2><p class="words">${title}</p><p>${words}</p><p>${why}</p>
+  ${modern ? `<p>現代也有人把它對應到${modern}。</p>` : ''}
+  ${family.length ? `<p>同樣是${sign}：${family.map(c => `<a href="#card-${CARDS.indexOf(c)}">${c.name}</a>`).join('、')}</p>` : ''}`;
+}
 const one = i => `<button type="button" class="big" aria-label="放大${CARDS[i].name}"><img src="${CARDS[i].image}" alt=""></button>
   ${list(explain(CARDS[i]))}
+  ${starlight(CARDS[i])}
   ${['upright', 'reversed'].map(side => `<h2 class="side-name">${side === 'upright' ? '正位' : '逆位'}</h2><p class="words">${CARDS[i][side].words}</p><p>${CARDS[i][side].text}</p>`).join('')}
   <p class="note">${WAYS.逆位}</p>
+  <p class="note">${SOURCE}</p>
   <nav class="pages" aria-label="上一張與下一張">${[[i - 1, '‹ '], [i + 1, '']].map(([n, arrow]) => CARDS[n] ? `<a href="#card-${n}">${arrow}${CARDS[n].name}${arrow ? '' : ' ›'}</a>` : '<span></span>').join('')}</nav>`;
 
-let view = '';
+let view = '', lastList = 'all';  // 看完單張牌要回到哪一種排列
 const scrolls = {};  // 各畫面離開時的捲動位置，回來時還原
 history.scrollRestoration = 'manual';
 addEventListener('scroll', () => { scrolls[view] = scrollY; });
 function route() {
   const n = location.hash.match(/^#card-(\d+)$/)?.[1], card = CARDS[n];
   const previous = view;
-  view = card ? 'card' : location.hash === '#all' ? 'all' : '';
+  view = card ? 'card' : lists.find(([id]) => location.hash === `#${id}`)?.[0] ?? '';
   if (view === previous && !card) return;
+  if (view && !card) lastList = view;
   play.hidden = !!view;
   gallery.hidden = !view;
   toAll.hidden = !!view;
-  gallery.innerHTML = card ? one(+n) : view ? all() : '';
+  gallery.innerHTML = card ? one(+n) : view === 'stars' ? stars() : view ? all() : '';
   heading.textContent = card ? card.name : view ? '牌卡圖鑑' : '塔羅牌';
   document.title = view ? `${heading.textContent}｜塔羅牌` : '塔羅牌';
-  [back.href, back.textContent] = card ? ['#all', '‹ 圖鑑'] : view ? ['#draw-cards', '‹ 抽牌'] : ['../', '‹ 首頁'];
+  [back.href, back.textContent] = card ? [`#${lastList}`, '‹ 圖鑑'] : view ? ['#draw-cards', '‹ 抽牌'] : ['../', '‹ 首頁'];
   status.textContent = '';
   heading.focus({ preventScroll: true });
   scrollTo(0, card ? 0 : scrolls[view] ?? 0);
