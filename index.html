@@ -5,26 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>占卜小工具</title>
 <meta name="description" content="用手機瀏覽器就能玩的占卜小工具">
-<meta name="theme-color" content="#f1f6f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10201b" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-52 -52 104 104'%3E%3Cpath fill='%234fa577' d='M0-50 47.6-15.5 29.4 40.5-29.4 40.5-47.6-15.5z'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f7f7f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141c22" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23c08f4a' d='M1 15L9 3l5 7 3-3 6 8z'/%3E%3Cpath fill='%234fa577' d='M1 13h22v5H1z'/%3E%3Cpath fill='%232b8fb0' d='M1 17h22v5H1z'/%3E%3C/svg%3E">
 <style>
-:root { color-scheme: light dark; --bg: #f1f6f0; --bg2: #e2eff3; --line: #8fb3ab; --fg: #17302c; --muted: #4c625c; --accent: #2c6e49; --card: #fff; --press: #dcebe2; }
+:root {
+  color-scheme: light dark;
+  --bg: #f7f7f3; --bg2: #e8eff3; --line: #b0bec3; --fg: #22303a; --muted: #55636b; --card: #fff; --press: #e6ecef;
+  --sea: #14657d; --mountain: #8a5710; --forest: #2c6e49;  /* 與各工具頁的主色相同 */
+}
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #10201b; --bg2: #0a1c2a; --line: #3d6763; --fg: #edf3ec; --muted: #a3b8b0; --accent: #8ccb9b; --card: #1b3530; --press: #28493f; }
+  :root {
+    --bg: #141c22; --bg2: #0d1a26; --line: #3f515c; --fg: #eef2f3; --muted: #a7b4ba; --card: #1e2b33; --press: #2b3b45;
+    --sea: #74c7d9; --mountain: #e6bd7a; --forest: #8ccb9b;
+  }
 }
 * { box-sizing: border-box; margin: 0; }
 body {
-  background: linear-gradient(var(--bg), var(--bg2)) no-repeat var(--bg2); color: var(--fg);  /* 由森林到海 */
+  background: linear-gradient(var(--bg), var(--bg2)) no-repeat var(--bg2); color: var(--fg);  /* 山間的霧到海面的藍 */
   font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   max-width: 480px; margin: 0 auto; padding: max(32px, env(safe-area-inset-top)) 16px 32px;
 }
 h1 { font-size: 1.5rem; text-align: center; letter-spacing: .15em; }
 .intro { margin: 12px 0 24px; text-align: center; line-height: 1.7; }
 .intro span { display: block; text-wrap: balance; }
+.scene {  /* 高山、森林、海洋三層風景，顏色對應下面三張卡片 */
+  --sky: #e3ecf0; --far: #c0ced7; --hill: #c9aa78; --wood: #4d8a66; --shallow: #3f90a8; --deep: #1e7498;
+  display: block; width: 100%; height: 88px; margin-bottom: 20px; border-radius: 16px; background: var(--sky);
+}
+@media (prefers-color-scheme: dark) {
+  .scene { --sky: #1a2833; --far: #2f4352; --hill: #6b5a3f; --wood: #2c5c43; --shallow: #1f667d; --deep: #124a60; }
+}
 .tool {  /* 浮起的卡片加箭頭，看得出可以點 */
   display: block; position: relative; padding: 20px 52px 20px 20px; margin-bottom: 16px;
-  border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 2px 8px rgb(0 0 0 / .12);
+  border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 16px; background: var(--card); box-shadow: 0 2px 8px rgb(0 0 0 / .12);
   color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent;
 }
 .tool::after {
@@ -34,7 +48,11 @@ h1 { font-size: 1.5rem; text-align: center; letter-spacing: .15em; }
 @media (hover: hover) { .tool:hover { border-color: var(--accent); } }
 .tool:active { background: var(--press); box-shadow: none; }
 .tool:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
-h2 { font-size: 1.25rem; color: var(--accent); }
+.sea { --accent: var(--sea); }
+.mountain { --accent: var(--mountain); }
+.forest { --accent: var(--forest); }
+h2 { font-size: 1.25rem; }
+.tool h2 { color: var(--accent); }
 p { margin-top: 4px; color: var(--muted); }
 .tool .fit { color: var(--fg); }
 .tips { margin-top: 32px; line-height: 1.7; }
@@ -46,10 +64,17 @@ p { margin-top: 4px; color: var(--muted); }
 <body>
 <h1>占卜小工具</h1>
 <p class="intro"><span>先靜下來，想好一個問題，再開始。</span><span>占卜不替你做決定，只是陪你把問題想清楚。</span></p>
+<svg class="scene" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+<path fill="var(--far)" d="M0 58Q28 34 52 38T104 44Q132 12 156 18T216 46Q244 24 268 32T328 48Q360 28 400 40V100H0z"/>
+<path fill="var(--hill)" d="M0 66Q44 42 76 50T140 62Q178 32 210 40T276 62Q320 40 350 48T400 58V100H0z"/>
+<path fill="var(--wood)" d="M0 70Q50 58 110 68T230 66T330 64T400 70V100H0z"/>
+<path fill="var(--shallow)" d="M0 82Q50 76 100 82T200 82T300 82T400 82V100H0z"/>
+<path fill="var(--deep)" d="M0 92Q50 87 100 92T200 92T300 92T400 92V100H0z"/>
+</svg>
 <main>
-<a class="tool" href="astro-dice/"><h2>占星骰子</h2><p class="fit">想要一個快速的提示</p><p>擲出行星、星座、宮位三顆骰子</p></a>
-<a class="tool" href="iching/"><h2>周易卜卦</h2><p class="fit">想看事情的變化和進退</p><p>三枚銅錢擲六次，得出本卦與變卦</p></a>
-<a class="tool" href="tarot/"><h2>塔羅牌</h2><p class="fit">想整理現況、阻礙和下一步</p><p>從七十八張牌抽一張或三張</p></a>
+<a class="tool sea" href="astro-dice/"><h2>占星骰子</h2><p class="fit">想要一個快速的提示</p><p>擲出行星、星座、宮位三顆骰子</p></a>
+<a class="tool mountain" href="iching/"><h2>周易卜卦</h2><p class="fit">想看事情的變化和進退</p><p>三枚銅錢擲六次，得出本卦與變卦</p></a>
+<a class="tool forest" href="tarot/"><h2>塔羅牌</h2><p class="fit">想整理現況、阻礙和下一步</p><p>從七十八張牌抽一張或三張</p></a>
 <section class="tips">
 <h2>開始之前</h2>
 <ul>
