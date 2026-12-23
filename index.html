@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>占卜小工具</title>
+<meta name="description" content="用手機瀏覽器就能玩的占卜小工具">
+<meta name="theme-color" content="#f5f3fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14121f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-52 -52 104 104'%3E%3Cpath fill='%237448c8' d='M0-50 47.6-15.5 29.4 40.5-29.4 40.5-47.6-15.5z'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: light dark; --bg: #f5f3fa; --fg: #221d33; --muted: #665f7a; --btn: #4a2f96; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14121f; --fg: #f1eefb; --muted: #a59dbd; --btn: #c9b6ff; }
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  max-width: 480px; margin: 0 auto; padding: max(32px, env(safe-area-inset-top)) 16px 32px;
+}
+h1 { font-size: 1.5rem; text-align: center; letter-spacing: .15em; margin-bottom: 24px; }
+.tool { display: block; padding: 20px; margin-bottom: 16px; border: 2px solid var(--btn); border-radius: 16px; color: inherit; text-decoration: none; }
+.tool:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+h2 { font-size: 1.25rem; color: var(--btn); }
+p { margin-top: 4px; color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>占卜小工具</h1>
+<main>
+<a class="tool" href="astro-dice/"><h2>占星骰子</h2><p>擲出行星、星座、宮位三顆骰子</p></a>
+</main>
+</body>
+</html>

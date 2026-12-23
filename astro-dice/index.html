@@ -27,12 +27,17 @@
 body {
   background: var(--bg); color: var(--fg);
   font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-  min-height: 100vh; min-height: 100svh;
+  position: relative; min-height: 100vh; min-height: 100svh;
   max-width: 480px; margin: 0 auto;
   display: flex; flex-direction: column;
   padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
 }
 h1 { font-size: 1.125rem; text-align: center; letter-spacing: .15em; }
+.home {  /* 上下留白撐出好按的範圍，不佔版面高度 */
+  position: absolute; left: 4px; top: max(12px, env(safe-area-inset-top)); margin-top: -10px;
+  padding: 12px; font-size: .875rem; line-height: 20px; color: var(--muted); text-decoration: none;
+}
+.home:focus-visible { outline: 3px solid var(--fg); outline-offset: -3px; }
 .guide { margin-top: 8px; text-align: center; color: var(--muted); }
 .guide.off { visibility: hidden; }
 main { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
@@ -71,6 +76,7 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 </style>
 </head>
 <body>
+<a class="home" href="../">‹ 首頁</a>
 <h1>占星骰子</h1>
 <p class="guide">先在心裡想好一個問題，再擲骰</p>
 <main></main>
