@@ -15,10 +15,10 @@
   color-scheme: light dark;
   --bg: #f5f3fa; --fg: #221d33; --muted: #665f7a; --btn: #4a2f96; --btn-fg: #fff;
   /* R = 五邊形外接圓半徑；整顆骰子直徑約 3.3R */
-  --R: max(24px, min(6.4vh, 11.5vw, 52px));
+  --R: max(24px, min(5.4vh, 11.5vw, 52px));
 }
 @supports (height: 1svh) {
-  :root { --R: max(24px, min(6.4svh, 11.5vw, 52px)); }
+  :root { --R: max(24px, min(5.4svh, 11.5vw, 52px)); }
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #14121f; --fg: #f1eefb; --muted: #a59dbd; --btn: #c9b6ff; --btn-fg: #1d1436; }
@@ -59,6 +59,13 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 .words { font-size: .875rem; line-height: 1.5; min-height: 1.5em; }  /* 先留高度，結果出現時不跳動 */
 .result.old { opacity: .6; }  /* 上一題的結果，留到下次擲骰 */
 .result.off { opacity: 0; }
+.output {  /* 一開始就留好位置，結果出現時版面不跳動；下方留白，避免複製時碰到擲骰按鈕 */
+  display: flex; align-items: center; gap: 8px; margin-bottom: 32px; padding: 8px 8px 8px 12px;
+  border: 1px solid var(--muted); border-radius: 12px;
+}
+.output.off { visibility: hidden; }
+.output.old .text { opacity: .6; }
+.text { flex: 1; min-height: 4.5em; font-size: .875rem; line-height: 1.5; white-space: pre-line; -webkit-user-select: text; user-select: text; }
 button {
   width: 100%; min-height: 56px; border: 0; border-radius: 16px;
   background: var(--btn); color: var(--btn-fg);
@@ -68,6 +75,10 @@ button {
 button.next {  /* 擲完後縮小成外框按鈕，減少誤觸；上下 margin 補足高度，版面不跳動 */
   width: auto; min-height: 44px; margin: 6px auto; padding: 0 24px;
   background: none; color: var(--btn); border: 2px solid; font-size: 1rem;
+}
+button.copy {
+  width: auto; min-width: 64px; min-height: 44px; padding: 0 8px; border-radius: 8px;
+  background: none; color: var(--btn); font-size: .875rem; letter-spacing: 0;
 }
 button[aria-disabled=true] { opacity: .6; }
 button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
@@ -80,7 +91,8 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <h1>占星骰子</h1>
 <p class="guide">先在心裡想好一個問題，再擲骰</p>
 <main></main>
-<button type="button">擲骰</button>
+<div class="output off"><p class="text"></p><button type="button" class="copy">複製</button></div>
+<button type="button" id="roll">擲骰</button>
 <p class="sr" role="status"></p>
 
 <!-- 純資料與計算，不碰 DOM；test.mjs 會直接取出這一段來測 -->
@@ -178,7 +190,8 @@ function angles(m) {
 </script>
 
 <script>
-const main = document.querySelector('main'), button = document.querySelector('button'), status = document.querySelector('[role=status]'), guide = document.querySelector('.guide');
+const main = document.querySelector('main'), button = document.querySelector('#roll'), status = document.querySelector('[role=status]'), guide = document.querySelector('.guide');
+const output = document.querySelector('.output'), text = document.querySelector('.text'), copy = document.querySelector('.copy');
 const LIGHT = unit([-.35, -.55, .8]);
 const css = m => `matrix3d(${transpose(m).map(c => c.map(n => n.toFixed(5)).join() + ',0').join()},0,0,0,1)`;
 const PENTAGON = [0, 1, 2, 3, 4].map(k => [50 * Math.sin(k * .4 * Math.PI), -50 * Math.cos(k * .4 * Math.PI)].map(n => n.toFixed(2)).join()).join(' ');
@@ -238,6 +251,7 @@ const lock = () => { lockedUntil = performance.now() + 600; };  // 換畫面後�
 function reset() {
   done = false;
   dice.forEach(die => die.result.classList.add('old'));
+  output.classList.add('old');
   guide.classList.remove('off');
   button.textContent = '擲骰';
   button.classList.remove('next');
@@ -250,6 +264,7 @@ button.addEventListener('click', async () => {
   if (done) return reset();
   const results = dice.map(roll);
   guide.classList.add('off');
+  output.classList.add('off');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     dice.forEach((die, i) => { die.now = results[i]; die.draw(facing(die.now)); show(die); });
   } else {
@@ -263,8 +278,23 @@ button.addEventListener('click', async () => {
   done = true;
   button.textContent = '問下一個問題';
   button.classList.add('next');
-  status.textContent = dice.map(die => die.faces[die.now].slice(0, 2).join('：')).join('。');
+  const lines = dice.map(die => die.faces[die.now].slice(0, 2).join('：'));
+  status.textContent = lines.join('。');
+  text.textContent = lines.join('\n');
+  copy.textContent = '複製';
+  output.classList.remove('off', 'old');
   lock();
+});
+
+copy.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(text.textContent);
+    copy.textContent = status.textContent = '已複製';
+  } catch {  // 瀏覽器不允許時，改為選取文字，讓使用者自己複製
+    getSelection().selectAllChildren(text);
+    status.textContent = '無法自動複製，已選取文字';
+  }
+  setTimeout(() => { copy.textContent = '複製'; }, 2000);
 });
 </script>
 </body>

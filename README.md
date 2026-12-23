@@ -10,6 +10,7 @@
 
 - 結果附關鍵字提示，以現代占星的常見說法為主，各派看法不同，僅供參考。
 - 亂數來自 `crypto.getRandomValues`，每一面的機率都是 1/12。
+- 擲完後可以一鍵複製結果文字。
 - 測試：`node astro-dice/test.mjs`
 
 ## 周易卜卦（`iching/`）
