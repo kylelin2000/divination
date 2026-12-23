@@ -2,7 +2,7 @@
 
 用手機瀏覽器就能玩的占卜小工具：<https://kylelin2000.github.io/divination/>
 
-每個工具一個資料夾，程式都在各自的 `index.html`（卜卦的卦爻辭另放在 `iching/texts.js`），沒有外部套件，也不需要建置。
+每個工具一個資料夾，程式都在各自的 `index.html`（卜卦的卦爻辭另放在 `iching/texts.js`，塔羅牌的牌義另放在 `tarot/cards.js`、牌面圖在 `tarot/cards/`），沒有外部套件，也不需要建置。
 
 ## 占星骰子（`astro-dice/`）
 
@@ -24,6 +24,16 @@
 - 卦爻辭原文以[維基文庫](https://zh.wikisource.org/wiki/周易)為底本，與曾老師教室的文章逐條比對，異文依通行本；白話為自行撰寫的簡要意譯，僅供參考。
 - 卦名與關鍵字參考[曾老師教室](https://www.i-ching.asia/)的逐卦解說核對，關鍵字為自行摘寫。
 - 測試：`node iching/test.mjs`
+
+## 塔羅牌（`tarot/`）
+
+從七十八張牌中抽一張，或抽三張分別代表現況、阻礙、建議；點翻開的牌可以放大。
+
+- 抽過的牌不放回，正位、逆位各半；亂數來自 `crypto.getRandomValues`，每張牌的機率相同。
+- 每張牌的正位、逆位各附三個關鍵字與一句說明，為自行撰寫，各家說法不同，僅供參考。
+- 翻完後可以一鍵複製結果文字。
+- 牌面是 1909 年偉特牌（Rider–Waite–Smith，Pamela Colman Smith 繪），掃描來自 Wikimedia Commons 的 [Geldard 分類](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(Geldard))，牌背是[玫瑰與百合](https://commons.wikimedia.org/wiki/File:Waite–Smith_Tarot_Roses_and_Lilies_cropped.jpg)，皆標示為公有領域；經 [mixvlad/TarotCards](https://github.com/mixvlad/TarotCards/tree/1017b5b692d0466567d530cf627d2bafc848ca62) 取得，縮為寬 400 像素的 WebP。圖檔不在 MIT 授權範圍內。
+- 測試：`node tarot/test.mjs`
 
 ## 本機預覽
 
