@@ -20,11 +20,13 @@ body {
   max-width: 480px; margin: 0 auto; padding: max(32px, env(safe-area-inset-top)) 16px 32px;
 }
 h1 { font-size: 1.5rem; text-align: center; letter-spacing: .15em; }
-.intro { margin: 12px 0 24px; text-align: center; text-wrap: balance; line-height: 1.7; }
+.intro { margin: 12px 0 24px; text-align: center; line-height: 1.7; }
+.intro span { display: block; text-wrap: balance; }
 .tool { display: block; padding: 20px; margin-bottom: 16px; border: 2px solid var(--line); border-radius: 16px; color: inherit; text-decoration: none; }
 .tool:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 h2 { font-size: 1.25rem; color: var(--accent); }
 p { margin-top: 4px; color: var(--muted); }
+.tool .fit { color: var(--fg); }
 .tips { margin-top: 32px; line-height: 1.7; }
 .tips ul { margin-top: 8px; padding-left: 1.25em; color: var(--muted); }
 .tips li { margin-top: 8px; }
@@ -33,11 +35,11 @@ p { margin-top: 4px; color: var(--muted); }
 </head>
 <body>
 <h1>占卜小工具</h1>
-<p class="intro">先靜下來，想好一個問題，再開始。<br>占卜不替你做決定，只是陪你把問題想清楚。</p>
+<p class="intro"><span>先靜下來，想好一個問題，再開始。</span><span>占卜不替你做決定，只是陪你把問題想清楚。</span></p>
 <main>
-<a class="tool" href="astro-dice/"><h2>占星骰子</h2><p>擲出行星、星座、宮位三顆骰子</p></a>
-<a class="tool" href="iching/"><h2>周易卜卦</h2><p>三枚銅錢擲六次，得出本卦與變卦</p></a>
-<a class="tool" href="tarot/"><h2>塔羅牌</h2><p>從七十八張牌抽一張或三張</p></a>
+<a class="tool" href="astro-dice/"><h2>占星骰子</h2><p class="fit">想要一個快速的提示</p><p>擲出行星、星座、宮位三顆骰子</p></a>
+<a class="tool" href="iching/"><h2>周易卜卦</h2><p class="fit">想看事情的變化和進退</p><p>三枚銅錢擲六次，得出本卦與變卦</p></a>
+<a class="tool" href="tarot/"><h2>塔羅牌</h2><p class="fit">想整理現況、阻礙和下一步</p><p>從七十八張牌抽一張或三張</p></a>
 <section class="tips">
 <h2>開始之前</h2>
 <ul>
