@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#10201b" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-52 -52 104 104'%3E%3Cpath fill='%234fa577' d='M0-50 47.6-15.5 29.4 40.5-29.4 40.5-47.6-15.5z'/%3E%3C/svg%3E">
 <style>
-:root { color-scheme: light dark; --bg: #f1f6f0; --bg2: #e2eff3; --line: #8fb3ab; --fg: #17302c; --muted: #4c625c; --accent: #2c6e49; }
+:root { color-scheme: light dark; --bg: #f1f6f0; --bg2: #e2eff3; --line: #8fb3ab; --fg: #17302c; --muted: #4c625c; --accent: #2c6e49; --card: #fff; --press: #dcebe2; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #10201b; --bg2: #0a1c2a; --line: #3d6763; --fg: #edf3ec; --muted: #a3b8b0; --accent: #8ccb9b; }
+  :root { --bg: #10201b; --bg2: #0a1c2a; --line: #3d6763; --fg: #edf3ec; --muted: #a3b8b0; --accent: #8ccb9b; --card: #1b3530; --press: #28493f; }
 }
 * { box-sizing: border-box; margin: 0; }
 body {
@@ -22,7 +22,17 @@ body {
 h1 { font-size: 1.5rem; text-align: center; letter-spacing: .15em; }
 .intro { margin: 12px 0 24px; text-align: center; line-height: 1.7; }
 .intro span { display: block; text-wrap: balance; }
-.tool { display: block; padding: 20px; margin-bottom: 16px; border: 2px solid var(--line); border-radius: 16px; color: inherit; text-decoration: none; }
+.tool {  /* 浮起的卡片加箭頭，看得出可以點 */
+  display: block; position: relative; padding: 20px 52px 20px 20px; margin-bottom: 16px;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 2px 8px rgb(0 0 0 / .12);
+  color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.tool::after {
+  content: ""; position: absolute; right: 22px; top: 50%; width: 10px; height: 10px; margin-top: -6px;
+  border: solid var(--accent); border-width: 3px 3px 0 0; transform: rotate(45deg);
+}
+@media (hover: hover) { .tool:hover { border-color: var(--accent); } }
+.tool:active { background: var(--press); box-shadow: none; }
 .tool:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 h2 { font-size: 1.25rem; color: var(--accent); }
 p { margin-top: 4px; color: var(--muted); }
