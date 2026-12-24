@@ -16,10 +16,10 @@
   --bg: #f7f7f3; --bg2: #e8eff3; --line: #b0bec3; --fg: #22303a; --muted: #55636b;
   --btn: #14657d; --btn-fg: #fff;  /* 主色：海洋 */
   /* R = 五邊形外接圓半徑；整顆骰子直徑約 3.3R */
-  --R: max(24px, min(5vh, 11.5vw, 52px));
+  --R: max(24px, min(4.9vh, 11.5vw, 52px)); --name: min(13vw, 7.2vh, 60px);
 }
 @supports (height: 1svh) {
-  :root { --R: max(24px, min(5svh, 11.5vw, 52px)); }
+  :root { --R: max(24px, min(4.9svh, 11.5vw, 52px)); --name: min(13vw, 7.2svh, 60px); }
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #141c22; --bg2: #0d1a26; --line: #3f515c; --fg: #eef2f3; --muted: #a7b4ba; --btn: #74c7d9; --btn-fg: #08222b; }
@@ -56,7 +56,7 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 .face text { fill: var(--ink); font-size: 44px; font-weight: 700; text-anchor: middle; }
 .label { font-size: .875rem; color: var(--muted); }
 .result { white-space: nowrap; transition: opacity .2s; }
-.name { font-size: min(13vw, 60px); font-weight: 700; line-height: 1.2; }
+.name { font-size: var(--name); font-weight: 700; line-height: 1.2; }
 .words { font-size: .875rem; line-height: 1.5; min-height: 1.5em; }  /* 先留高度，結果出現時不跳動 */
 .result.old { opacity: .6; }  /* 上一題的結果，留到下次擲骰 */
 .result.off { opacity: 0; }
@@ -64,7 +64,7 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
   display: flex; flex-wrap: wrap; align-items: center; padding: 0 12px 12px;
   border: 1px solid var(--line); border-radius: 12px;
 }
-.pause { margin: 8px 0 2px; text-align: center; font-size: .875rem; line-height: 20px; color: var(--muted); }
+.pause { margin: 6px 0 0; text-align: center; font-size: .875rem; line-height: 20px; color: var(--muted); }
 .output.off, .pause.off { visibility: hidden; }
 .output.old .text { opacity: .6; }
 .text { flex: 1 0 100%; min-height: 1.5em; margin-top: 8px; white-space: pre-line; font-size: 1.125rem; line-height: 1.5; -webkit-user-select: text; user-select: text; }
@@ -80,15 +80,28 @@ button.next {  /* 擲完後縮小成外框按鈕，減少誤觸；上下 margin 
   width: auto; min-height: 44px; margin: 6px auto; padding: 0 24px;
   background: none; color: var(--btn); border: 2px solid; font-size: 1rem;
 }
-button.tab {  /* 框裡顯示哪一段文字，複製的就是哪一段 */
-  width: auto; min-height: 44px; margin-right: 16px; padding: 0; border-radius: 0;
-  background: none; color: var(--muted); font-size: .875rem; font-weight: 400; letter-spacing: 0;
-}
-button.tab[aria-pressed=true] { color: var(--btn); font-weight: 700; box-shadow: inset 0 -2px var(--btn); }
-button.copy {
-  width: auto; min-width: 64px; min-height: 32px; margin: 6px 0 6px auto; padding: 0 8px; border: 1px solid; border-radius: 8px;
+button.tab {  /* 相連的兩格切換鈕，框裡顯示哪一段文字，複製的就是哪一段 */
+  width: auto; min-height: 40px; margin-top: 8px; padding: 0 12px; border: 1px solid var(--btn); border-radius: 10px 0 0 10px;
   background: none; color: var(--btn); font-size: .875rem; letter-spacing: 0;
 }
+button.tab + .tab { border-left: 0; border-radius: 0 10px 10px 0; }
+button.tab[aria-pressed=true] { background: var(--btn); color: var(--btn-fg); }
+button.copy {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  width: auto; min-width: 64px; min-height: 40px; margin: 8px 0 0 auto; padding: 0 4px;
+  background: none; color: var(--btn); font-size: .875rem; letter-spacing: 0;
+}
+.copy::before {
+  content: ""; width: 16px; height: 16px; background: currentColor;
+  -webkit-mask: var(--icon) center / contain; mask: var(--icon) center / contain;
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Crect x='5.5' y='5.5' width='8.5' height='8.5' rx='1.5'/%3E%3Cpath d='M10.5 5.5V3.5a1.5 1.5 0 0 0-1.5-1.5H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2'/%3E%3C/svg%3E");
+}
+button.more {  /* 看結果時，引導去看給 AI 的提問 */
+  width: auto; min-height: 36px; margin: 4px 0 -8px; padding: 0; background: none; color: var(--btn);
+  font-size: .875rem; font-weight: 400; letter-spacing: 0; text-align: left; text-decoration: underline; text-underline-offset: 3px;
+}
+.more[hidden] { display: none; }
+@media (max-height: 639px) { .more { display: none; } }  /* 矮螢幕放不下，留給骰子 */
 button[aria-disabled=true] { opacity: .6; }
 button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 .version { margin-top: 8px; font-size: .75rem; line-height: 16px; text-align: center; color: var(--muted); }
@@ -104,10 +117,11 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <div class="output off">
 <button type="button" class="tab" aria-pressed="true">結果</button><button type="button" class="tab" aria-pressed="false">給 AI 的提問</button><button type="button" class="copy">複製</button>
 <p class="hint" hidden>複製後貼到 ChatGPT、Gemini 或 Claude，在最後補上你的問題和目前的情況再送出。請不要貼上姓名、電話等個人資料。</p><p class="text"></p>
+<button type="button" class="more">想請 AI 幫忙解讀？看看可以怎麼問 ›</button>
 </div>
 <p class="pause off">先想想這次的結果，不急著問下一題。</p>
 <button type="button" id="roll">擲骰</button>
-<p class="version">版本 2026.12.24-2</p>
+<p class="version">版本 2026.12.24-3</p>
 <p class="sr" role="status"></p>
 
 <!-- 純資料與計算，不碰 DOM；test.mjs 會直接取出這一段來測 -->
@@ -219,7 +233,7 @@ function angles(m) {
 
 <script>
 const main = document.querySelector('main'), button = document.querySelector('#roll'), status = document.querySelector('[role=status]'), guide = document.querySelector('.guide');
-const output = document.querySelector('.output'), pause = document.querySelector('.pause'), text = document.querySelector('.text'), copy = document.querySelector('.copy'), tabs = document.querySelectorAll('.tab'), hint = document.querySelector('.hint');
+const output = document.querySelector('.output'), pause = document.querySelector('.pause'), more = document.querySelector('.more'), text = document.querySelector('.text'), copy = document.querySelector('.copy'), tabs = document.querySelectorAll('.tab'), hint = document.querySelector('.hint');
 const LIGHT = unit([-.35, -.55, .8]);
 const css = m => `matrix3d(${transpose(m).map(c => c.map(n => n.toFixed(5)).join() + ',0').join()},0,0,0,1)`;
 const PENTAGON = [0, 1, 2, 3, 4].map(k => [50 * Math.sin(k * .4 * Math.PI), -50 * Math.cos(k * .4 * Math.PI)].map(n => n.toFixed(2)).join()).join(' ');
@@ -321,10 +335,12 @@ function pick(n) {
   tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', i === n));
   text.textContent = copies[n];
   hint.hidden = !n;
+  more.hidden = !!n;
   output.classList.toggle('ai', !!n);
   copy.textContent = '複製';
 }
 tabs.forEach((tab, i) => tab.addEventListener('click', () => pick(i)));
+more.addEventListener('click', () => { pick(1); tabs[1].focus({ preventScroll: true }); });
 copy.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(text.textContent);
