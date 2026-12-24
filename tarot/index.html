@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>塔羅牌</title>
-<meta name="description" content="從七十八張偉特牌抽一張或三張，附正逆位牌義與解讀方法">
-<meta property="og:title" content="塔羅牌">
-<meta property="og:description" content="從七十八張偉特牌抽一張或三張，附正逆位牌義與解讀方法">
+<title>塔羅牌線上抽牌：單張、三張，附牌義圖鑑</title>
+<meta name="description" content="從七十八張偉特牌抽一張或三張，附正逆位牌義。結果和提問可以一鍵複製，貼給 AI 幫忙解讀。免費，不用註冊。">
+<meta property="og:title" content="塔羅牌線上抽牌：單張、三張，附牌義圖鑑">
+<meta property="og:description" content="從七十八張偉特牌抽一張或三張，附正逆位牌義。結果和提問可以一鍵複製，貼給 AI 幫忙解讀。免費，不用註冊。">
 <meta name="theme-color" content="#f7f7f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141c22" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='1' width='16' height='22' rx='3' fill='%234fa577'/%3E%3Cpath fill='%23fff' d='M12 6l1.7 4.3L18 12l-4.3 1.7L12 18l-1.7-4.3L6 12l4.3-1.7z'/%3E%3C/svg%3E">
@@ -164,7 +164,7 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <button type="button" id="draw">翻牌</button>
 </div>
 <section id="gallery" hidden></section>
-<p class="version">版本 2026.12.24-9</p>
+<p class="version">版本 2026.12.24-10</p>
 <p class="sr" role="status"></p>
 <dialog aria-label="放大的牌面"><button type="button" aria-label="關閉"><img alt=""></button></dialog>
 
@@ -386,7 +386,7 @@ copy.addEventListener('click', async () => {
 });
 
 // 牌卡圖鑑：網址 #all 是依牌組排列，#stars 是依星座排列，#card-7 是其中一張，其他都是抽牌；切換時抽到一半的牌會留著
-const play = $('#play'), gallery = $('#gallery'), heading = $('h1'), back = $('.home'), toAll = $('.right');
+const TITLE = document.title, play = $('#play'), gallery = $('#gallery'), heading = $('h1'), back = $('.home'), toAll = $('.right');
 const GROUPS = [['大牌', '人生的重要主題', CARDS.slice(0, 22)], ...Object.entries(SUITS).map(([suit, about]) => [suit, about, CARDS.filter(c => c.suit === suit)])];
 const lists = [['all', '依牌組'], ['stars', '依星座']];
 const sorts = now => `<nav class="sorts" aria-label="排列方式">${lists.map(([id, name]) => `<a href="#${id}"${id === now ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>`;
@@ -434,7 +434,7 @@ function route() {
   toAll.hidden = !!view;
   gallery.innerHTML = card ? one(+n) : view === 'stars' ? stars() : view ? all() : '';
   heading.textContent = card ? card.name : view ? '牌卡圖鑑' : '塔羅牌';
-  document.title = view ? `${heading.textContent}｜塔羅牌` : '塔羅牌';
+  document.title = view ? `${heading.textContent}｜塔羅牌` : TITLE;
   [back.href, back.textContent] = card ? [`#${lastList}`, '‹ 圖鑑'] : view ? ['#draw-cards', '‹ 抽牌'] : ['../', '‹ 首頁'];
   status.textContent = '';
   heading.focus({ preventScroll: true });
