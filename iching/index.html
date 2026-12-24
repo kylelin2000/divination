@@ -70,6 +70,8 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 .pause { margin-bottom: 4px; text-align: center; font-size: .875rem; color: var(--muted); }
 .pause.off { visibility: hidden; }
 .reading h2 { font-size: 1.25rem; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.think { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.think strong { display: block; }
 .reading .focus h2 { margin: 0; padding: 0; border: 0; color: var(--btn); }
 .reading details { border-top: 1px solid var(--line); }
 .reading summary { padding: 12px 0; color: var(--btn); font-size: 1.125rem; font-weight: 700; cursor: pointer; }
@@ -124,7 +126,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--fg); outl
 <section class="reading" hidden></section>
 <p class="pause">例如：和同事意見不合，我可以先做什麼？</p>
 <button type="button" id="roll">擲第 1 爻</button>
-<p class="version">版本 2026.12.24-7</p>
+<p class="version">版本 2026.12.24-8</p>
 <p class="sr" role="status"></p>
 
 <script src="texts.js"></script>
@@ -330,7 +332,8 @@ function finish() {
   offer(prompt(divine(sums)));
   output.hidden = false;
   reading.innerHTML = `<div class="focus"><h2>主要看這裡</h2><p class="note">${why}</p>
-    ${items.map(([label, p]) => `<h3>${label}</h3>${passage(p)}`).join('')}</div>` + section('本卦', from, passages) + (to ? section('變卦', to) : '') + '<p class="note">主要看哪一條，依朱熹《易學啟蒙》的斷法，各家不同。白話為簡要意譯，僅供參考。</p>';
+    ${items.map(([label, p]) => `<h3>${label}</h3>${passage(p)}`).join('')}
+    <p class="think"><strong>哪一個字讓你想到自己的問題？</strong>那就是可以先想的地方。</p>${items.some(([, [classic]]) => classic.includes('凶')) ? '<p class="note">「凶」是提醒這樣做有風險，不是注定會發生。</p>' : ''}</div>` + section('本卦', from, passages) + (to ? section('變卦', to) : '') + '<p class="note">主要看哪一條，依朱熹《易學啟蒙》的斷法，各家不同。</p>';
   reading.hidden = false;
   tell(REST);
   names[0].textContent = from.name;
