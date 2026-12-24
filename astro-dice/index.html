@@ -60,19 +60,14 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 .words { font-size: .875rem; line-height: 1.5; min-height: 1.5em; }  /* 先留高度，結果出現時不跳動 */
 .result.old { opacity: .6; }  /* 上一題的結果，留到下次擲骰 */
 .result.off { opacity: 0; }
-.output {  /* 一開始就留好位置，結果出現時版面不跳動；下方留白，避免複製時碰到擲骰按鈕 */
-  display: flex; flex-wrap: wrap; align-items: center; padding: 0 12px 12px;
-  border: 1px solid var(--line); border-radius: 12px;
-}
 .pause { margin: 4px 0; text-align: center; font-size: .875rem; line-height: 20px; color: var(--muted); }
 .output.off, .pause.off { visibility: hidden; }
-.output.old .text { opacity: .6; }
-.text { flex: 1 0 100%; min-height: 1.5em; margin-top: 8px; white-space: pre-line; font-size: 1.125rem; line-height: 1.5; -webkit-user-select: text; user-select: text; }
-.output.ai .text { font-size: .875rem; }
-.hint { flex: 1 0 100%; margin-top: 8px; font-size: .875rem; line-height: 1.5; color: var(--muted); }
-.hint ol { padding-left: 1.5em; }
-.copied .hint li:first-child { list-style-type: "✓ "; }  /* 複製後，提醒接下來的兩步 */
-.copied .hint li + li { color: var(--fg); font-weight: 700; }
+.text { padding-bottom: 8px; white-space: pre-line; font-size: .875rem; line-height: 1.5; -webkit-user-select: text; user-select: text; }
+.after { margin-top: 8px; font-size: .875rem; line-height: 1.5; }  /* 複製之後才出現 */
+.after .private { margin-top: 4px; color: var(--muted); }
+.peek { margin: 0; text-align: center; }
+.peek summary { min-height: 36px; padding: 8px 0 0; color: var(--btn); font-size: .875rem; line-height: 20px; cursor: pointer; }
+.peek .text { margin-top: 8px; text-align: left; }
 mark { display: inline-block; width: 100%; margin-top: 4px; padding: 4px 8px; border: 1px dashed var(--btn); border-radius: 8px; background: var(--track); color: inherit; font-weight: 700; }
 mark::after { content: "貼上後補在這裡"; font-weight: 400; color: var(--muted); }  /* 只是提示，不會被複製 */
 button {
@@ -85,37 +80,16 @@ button.next {  /* 擲完後縮小成外框按鈕，減少誤觸；上下 margin 
   width: auto; min-height: 44px; margin: 6px auto; padding: 0 24px;
   background: none; color: var(--btn); border: 2px solid; font-size: 1rem;
 }
-.switch {  /* 左右切換的滑塊：框裡顯示哪一段文字，複製的就是哪一段 */
-  display: grid; grid-template-columns: auto auto; position: relative; margin-top: 8px;
-  border-radius: 20px; background: var(--track); box-shadow: inset 0 0 0 1px var(--line);
-}
-.knob {  /* 位置跟著選到的那一格，移動由 pick() 播放 */
-  position: absolute; grid-column: 1 / 2; inset: 3px; border-radius: 17px; background: var(--btn); box-shadow: 0 1px 4px rgb(0 0 0 / .35);
-}
-.knob.right { grid-column: 2 / 3; }
-button.tab {
-  position: relative; width: auto; min-height: 40px; padding: 0 14px; border-radius: 20px;
-  background: none; color: var(--btn); font-size: .875rem; letter-spacing: 0; transition: color .2s;
-}
-button.tab[aria-pressed=true] { color: var(--btn-fg); }
-button.copy {
-  display: flex; align-items: center; justify-content: center; gap: 4px;
-  width: auto; min-width: 64px; min-height: 40px; margin: 8px 0 0 auto; padding: 0 4px;
-  background: none; color: var(--btn); font-size: .875rem; letter-spacing: 0;
+button.copy {  /* 完成後的主要動作 */
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; font-size: 1.0625rem; letter-spacing: 0;
 }
 .copy::before {
-  content: ""; width: 16px; height: 16px; background: currentColor;
+  content: ""; width: 18px; height: 18px; background: currentColor;
   -webkit-mask: var(--icon) center / contain; mask: var(--icon) center / contain;
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Crect x='5.5' y='5.5' width='8.5' height='8.5' rx='1.5'/%3E%3Cpath d='M10.5 5.5V3.5a1.5 1.5 0 0 0-1.5-1.5H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2'/%3E%3C/svg%3E");
 }
-button.more {  /* 看結果時，引導去看給 AI 的提問 */
-  width: auto; min-height: 36px; margin: 4px 0 -8px; padding: 0; background: none; color: var(--btn);
-  font-size: .875rem; font-weight: 400; letter-spacing: 0; text-align: left; text-decoration: underline; text-underline-offset: 3px;
-}
-.more[hidden] { display: none; }
-@media (max-height: 639px) { .more { display: none; } }  /* 矮螢幕放不下，留給骰子 */
 button[aria-disabled=true] { opacity: .6; }
-button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+button:focus-visible, summary:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 .version { margin-top: 8px; font-size: .75rem; line-height: 16px; text-align: center; color: var(--muted); }
 @media (max-height: 600px) { .version { margin-top: 4px; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -128,16 +102,17 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <p class="guide">先在心裡想好一個問題，再擲骰</p>
 <main></main>
 <div class="output off">
-<div class="switch"><span class="knob"></span><button type="button" class="tab" aria-pressed="true">結果</button><button type="button" class="tab" aria-pressed="false">給 AI 的提問</button></div><button type="button" class="copy">複製</button>
-<div class="hint" hidden>
-<ol><li>按右上方的「複製」</li><li>貼到 ChatGPT、Gemini 或 Claude</li><li>補上最後兩行：你的問題、目前的情況，再送出</li></ol>
-<p>請不要寫姓名、電話等個人資料。</p>
-</div><p class="text"></p>
-<button type="button" class="more">想請 AI 幫忙解讀？看看可以怎麼問 ›</button>
+<button type="button" class="copy">複製提問，拿去問 AI</button>
+<div class="after" hidden>
+<p class="told"></p>
+<mark>我的問題：</mark><mark>目前的情況：</mark>
+<p class="private">請不要寫姓名、電話等個人資料。</p>
+</div>
+<details class="peek"><summary>看看會複製什麼</summary><p class="text"></p></details>
 </div>
 <p class="pause">例如：和同事意見不合，我可以先做什麼？</p>
 <button type="button" id="roll">擲骰</button>
-<p class="version">版本 2026.12.24-5</p>
+<p class="version">版本 2026.12.24-6</p>
 <p class="sr" role="status"></p>
 
 <!-- 純資料與計算，不碰 DOM；test.mjs 會直接取出這一段來測 -->
@@ -249,7 +224,7 @@ function angles(m) {
 
 <script>
 const main = document.querySelector('main'), button = document.querySelector('#roll'), status = document.querySelector('[role=status]'), guide = document.querySelector('.guide');
-const output = document.querySelector('.output'), pause = document.querySelector('.pause'), more = document.querySelector('.more'), knob = document.querySelector('.knob'), text = document.querySelector('.text'), copy = document.querySelector('.copy'), tabs = document.querySelectorAll('.tab'), hint = document.querySelector('.hint');
+const output = document.querySelector('.output'), pause = document.querySelector('.pause'), after = document.querySelector('.after'), told = document.querySelector('.told'), peek = document.querySelector('.peek'), text = document.querySelector('.text'), copy = document.querySelector('.copy');
 const LIGHT = unit([-.35, -.55, .8]);
 const css = m => `matrix3d(${transpose(m).map(c => c.map(n => n.toFixed(5)).join() + ',0').join()},0,0,0,1)`;
 const PENTAGON = [0, 1, 2, 3, 4].map(k => [50 * Math.sin(k * .4 * Math.PI), -50 * Math.cos(k * .4 * Math.PI)].map(n => n.toFixed(2)).join()).join(' ');
@@ -307,14 +282,17 @@ const EXAMPLE = pause.textContent, REST = '先想想這次的結果，不急著�
 const tell = line => { pause.textContent = line || EXAMPLE; pause.classList.toggle('off', !line); };
 
 // 流程：引導 → 擲骰 → 結果 → 按「問下一個問題」回到引導
-let copies = [], busy = false, done = false, lockedUntil = 0;
+let busy = false, done = false, lockedUntil = 0;
 const lock = () => { lockedUntil = performance.now() + 600; };  // 換畫面後短暫不收點擊，避免連點直接重擲
 
 function reset() {
   done = false;
-  pick(0);
+  main.style.minHeight = '';
+  scrollTo(0, 0);
   dice.forEach(die => die.result.classList.add('old'));
-  output.classList.add('old');
+  output.classList.add('off');
+  after.hidden = true;
+  peek.open = false;
   guide.classList.remove('off');
   button.textContent = '擲骰';
   button.classList.remove('next');
@@ -329,7 +307,6 @@ button.addEventListener('click', async () => {
   const results = dice.map(roll);
   guide.classList.add('off');
   tell('');
-  output.classList.add('off');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     dice.forEach((die, i) => { die.now = results[i]; die.draw(facing(die.now)); show(die); });
   } else {
@@ -345,46 +322,32 @@ button.addEventListener('click', async () => {
   button.classList.add('next');
   tell(REST);
   status.textContent = dice.map(die => die.faces[die.now].slice(0, 2).join('：')).join('。');
-  copies = [dice.map(die => die.faces[die.now][0]).join(''), prompt(results)];  // 結果、給 AI 的提問
-  pick(0);
-  output.classList.remove('off', 'old');
+  offer(prompt(results));
+  output.classList.remove('off');
   lock();
 });
 
-// 結果框：切換要看結果還是給 AI 的提問，複製的就是框裡看到的文字
-function pick(n) {
-  const from = knob.getBoundingClientRect();
-  tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', i === n));
-  knob.classList.toggle('right', !!n);
-  const to = knob.getBoundingClientRect();
-  if (from.width && from.left !== to.left && !matchMedia('(prefers-reduced-motion: reduce)').matches)  // 從原本的位置滑過去
-    knob.animate([{ transform: `translateX(${from.left - to.left}px)`, width: `${from.width}px` }, { transform: 'none', width: `${to.width}px` }], { duration: 200, easing: 'ease-out' });
-  const at = n ? copies[n].lastIndexOf('我的問題：') : copies[n].length;
-  text.textContent = copies[n].slice(0, at);
-  if (n) copies[n].slice(at).split('\n').forEach((line, i) => {  // 要自己補的兩行標出來
-    const blank = document.createElement('mark');
-    blank.textContent = line;
-    text.append(i ? '\n' : '', blank);
-  });
-  hint.hidden = !n;
-  more.hidden = !!n;
-  output.classList.toggle('ai', !!n);
-  output.classList.remove('copied');
-  copy.textContent = '複製';
+// 給 AI 的提問：按一下複製，之後才提醒要補的兩行
+function offer(question) {
+  text.textContent = question;
+  after.hidden = true;
+  peek.open = false;
 }
-tabs.forEach((tab, i) => tab.addEventListener('click', () => pick(i)));
-more.addEventListener('click', () => { pick(1); tabs[1].focus({ preventScroll: true }); });
 copy.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(text.textContent);
     copy.textContent = '已複製';
-    status.textContent = output.classList.contains('ai') ? '已複製。貼到 AI 之後，補上你的問題和目前的情況，再送出' : '已複製';
-    output.classList.add('copied');
+    told.textContent = '貼到 ChatGPT、Gemini 或 Claude，補上最後兩行再送出：';
   } catch {  // 瀏覽器不允許時，改為選取文字，讓使用者自己複製
+    peek.open = true;
     getSelection().selectAllChildren(text);
-    status.textContent = '無法自動複製，已選取文字';
+    told.textContent = '無法自動複製，請長按下方選取的文字來複製。貼到 AI 後，補上最後兩行再送出：';
   }
-  setTimeout(() => { copy.textContent = '複製'; }, 2000);
+  main.style.minHeight = `${main.offsetHeight}px`;  // 固定高度，提醒出現時骰子和按鈕不跳動
+  after.hidden = false;
+  after.scrollIntoView({ block: 'nearest' });
+  status.textContent = `${copy.textContent === '已複製' ? '已複製。' : ''}${told.textContent}我的問題、目前的情況`;
+  setTimeout(() => { copy.textContent = '複製提問，拿去問 AI'; }, 2000);
 });
 </script>
 </body>

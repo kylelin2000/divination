@@ -4,8 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const logic = read('cards.js') + read('learn.js') + read('index.html').match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
-const { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, summary, explain, steps, ask, together, prompt, PLANETS, SIGNS, SUIT_ELEMENT, STAR_OF, STAR_GROUPS, astrology } =
-  new Function(logic + '; return { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, summary, explain, steps, ask, together, prompt, PLANETS, SIGNS, SUIT_ELEMENT, STAR_OF, STAR_GROUPS, astrology };')();
+const { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, explain, steps, ask, together, prompt, PLANETS, SIGNS, SUIT_ELEMENT, STAR_OF, STAR_GROUPS, astrology } =
+  new Function(logic + '; return { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, explain, steps, ask, together, prompt, PLANETS, SIGNS, SUIT_ELEMENT, STAR_OF, STAR_GROUPS, astrology };')();
 
 // 78 張，順序要和圖檔編號一致：大牌 22 張，再來四個花色各 14 張
 const NUMBERS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '侍者', '騎士', '王后', '國王'];
@@ -32,12 +32,9 @@ for (const n of [1, 2, 76, 78]) {
   assert.deepEqual([seen.size, Math.min(...seen), Math.max(...seen)], [n, 0, n - 1]);
 }
 
-// 可複製的文字
+// 測試用的牌
 const find = name => CARDS.find(c => c.name === name);
 const fixed = (place, name, way) => ({ place, card: find(name), title: `${name}（${way}）` });
-assert.equal(summary([fixed('', '星星', '正位')]), '星星（正位）');
-assert.equal(summary([fixed('現況', '聖杯三', '正位'), fixed('阻礙', '寶劍七', '逆位'), fixed('建議', '星星', '正位')]),
-  '現況：聖杯三（正位），阻礙：寶劍七（逆位），建議：星星（正位）');
 
 // 解說：每張牌都有畫面線索與連結，畫面裡要提到該花色的東西，避免行序錯位；花色、數字、位置都有對應的說明
 assert.equal(LOOKS.split('\n').filter(Boolean).length, 78);

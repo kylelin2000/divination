@@ -97,7 +97,7 @@ p { margin-top: 4px; color: var(--muted); }
 </div>
 </aside>
 <h1>占卜小工具</h1>
-<p class="intro"><span>先靜下來，想好一個問題，再開始。</span><span>占卜不替你做決定，只是陪你把問題想清楚。</span></p>
+<p class="intro"><span>占卜不替你做決定，只是陪你把問題想清楚。</span></p>
 <svg class="scene" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
 <path fill="var(--far)" d="M0 58Q28 34 52 38T104 44Q132 12 156 18T216 46Q244 24 268 32T328 48Q360 28 400 40V100H0z"/>
 <path fill="var(--hill)" d="M0 66Q44 42 76 50T140 62Q178 32 210 40T276 62Q320 40 350 48T400 58V100H0z"/>
@@ -107,36 +107,34 @@ p { margin-top: 4px; color: var(--muted); }
 </svg>
 <main>
 <h2 class="choose">你現在想要什麼？</h2>
-<a class="tool sea" href="astro-dice/"><h3>想要一個快速的提示</h3><p class="kind">占星骰子</p><p>擲出行星、星座、宮位三顆骰子</p></a>
-<a class="tool mountain" href="iching/"><h3>想看事情的變化和進退</h3><p class="kind">周易卜卦</p><p>三枚銅錢擲六次，得出本卦與變卦</p></a>
-<a class="tool forest" href="tarot/"><h3>想整理現況、阻礙和下一步</h3><p class="kind">塔羅牌</p><p>從七十八張牌抽一張或三張</p></a>
+<a class="tool sea" href="astro-dice/"><h3>想要一個快速的提示</h3><p class="kind">占星骰子</p></a>
+<a class="tool mountain" href="iching/"><h3>想看事情的變化和進退</h3><p class="kind">周易卜卦</p></a>
+<a class="tool forest" href="tarot/"><h3>想整理現況、阻礙和下一步</h3><p class="kind">塔羅牌</p></a>
 <section class="tips">
 <h2>開始之前</h2>
 <ul>
-<li><strong>問得具體一點</strong>：別只問「工作會順利嗎？」，試試「和同事意見不合，我可以先做什麼？」</li>
-<li><strong>一個問題問一次</strong>：不滿意就重抽，只會越問越亂。情況有變化再問。</li>
-<li><strong>抽完先停一下</strong>：先去做一件小事，再決定要不要問下一題。如果每件小事都想先占卜，就先休息幾天。</li>
-<li><strong>結果是提示，不是定論</strong>：覺得不準也沒關係，最了解情況的人還是你。</li>
+<li><strong>一個問題問一次</strong>：不滿意就重抽，只會越問越亂。如果每件小事都想先占卜，就先休息幾天。</li>
 <li><strong>重要的事找對的人</strong>：健康、法律、金錢的決定，請以專業意見為準。</li>
 </ul>
 </section>
 <section class="tips">
 <h2>歡迎分享</h2>
-<p>免費使用，不用註冊。覺得有幫助的話，歡迎把連結傳給也想靜下來想一想的人。</p>
-<p class="link">占卜小工具：占星骰子、周易卜卦、塔羅牌
+<p>免費使用，不用註冊，歡迎把連結傳給也想靜下來想一想的人。</p>
+<p class="link" hidden>占卜小工具：占星骰子、周易卜卦、塔羅牌
 https://kylelin2000.github.io/divination/</p>
 <button type="button" class="copy">複製連結</button>
 <p class="sr" role="status"></p>
 </section>
 </main>
 <script>
-// 複製的就是上面看到的文字；瀏覽器不允許時改為選取，讓使用者自己複製
+// 瀏覽器不允許複製時，才顯示文字並選取，讓使用者自己複製
 const link = document.querySelector('.link'), copy = document.querySelector('.copy'), status = document.querySelector('[role=status]');
 copy.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(link.textContent);
     copy.textContent = status.textContent = '已複製';
   } catch {
+    link.hidden = false;
     getSelection().selectAllChildren(link);
     copy.textContent = '請長按複製';
     status.textContent = '無法自動複製，已選取文字';
