@@ -76,6 +76,6 @@ for (const die of DICE) {
   assert.ok(count.every(c => Math.abs(c - 10000) <= 400), '分布異常');
 }
 // 給 AI 的文字：三顆骰子各一行，最後留給使用者寫問題
-assert.match(prompt([0, 1, 11]), /\n\n行星（什麼力量）：太陽\n星座（什麼方式）：金牛座\n宮位（什麼領域）：12宮\n\n請先/);
-assert.ok(prompt([0, 1, 11]).endsWith('\n\n我的問題：'));
+assert.match(prompt([0, 1, 11]), /\n\n行星（什麼力量）：太陽，自我、目標、活力\n星座（什麼方式）：金牛座，穩定、務實、固執\n宮位（什麼領域）：12宮，獨處、潛意識、隱藏\n\n請以/);
+assert.ok(prompt([0, 1, 11]).endsWith('\n\n我的問題：\n目前的情況：'));
 console.log('全部通過');

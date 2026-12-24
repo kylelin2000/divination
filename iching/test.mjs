@@ -85,6 +85,6 @@ for (const [n, expected, slack] of [[6, 10000, 450], [7, 30000, 650], [8, 30000,
   assert.ok(Math.abs(count[n] - expected) <= slack, '分布異常');
 // 給 AI 的文字：卦、主要看的爻辭原文，最後留給使用者寫問題
 const ai = prompt(divine([7, 7, 9, 8, 8, 8]));
-assert.match(ai, /\n\n本卦地天泰，變卦地澤臨，變爻九三\n主要看的部分（依朱熹《易學啟蒙》），一個動爻：看本卦九三的爻辭\n本卦地天泰・爻辭「九三：[^」]+」\n\n請先/);
-assert.ok(ai.endsWith('\n\n我的問題：'));
+assert.match(ai, /\n\n本卦地天泰，變卦地澤臨，變爻九三\n主要看的部分（依朱熹《易學啟蒙》），一個動爻：看本卦九三的爻辭\n本卦地天泰・爻辭「九三：[^」]+」\n\n請用兩三句話/);
+assert.ok(ai.endsWith('\n\n我的問題：\n目前的情況：'));
 console.log('全部通過');

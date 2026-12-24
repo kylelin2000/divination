@@ -102,10 +102,10 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <main></main>
 <div class="output off">
 <button type="button" class="tab" aria-pressed="true">結果</button><button type="button" class="tab" aria-pressed="false">給 AI 的提問</button><button type="button" class="copy">複製</button>
-<p class="hint" hidden>複製後貼到 ChatGPT、Gemini 或 Claude，在最後補上你的問題再送出。請不要貼上姓名、電話等個人資料。</p><p class="text"></p>
+<p class="hint" hidden>複製後貼到 ChatGPT、Gemini 或 Claude，在最後補上你的問題和目前的情況再送出。請不要貼上姓名、電話等個人資料。</p><p class="text"></p>
 </div>
 <button type="button" id="roll">擲骰</button>
-<p class="version">版本 2026.12.23-4</p>
+<p class="version">版本 2026.12.24</p>
 <p class="sr" role="status"></p>
 
 <!-- 純資料與計算，不碰 DOM；test.mjs 會直接取出這一段來測 -->
@@ -169,14 +169,15 @@ function roll() {
 // 給 AI 的提問，最後留給使用者補上問題
 const prompt = results => `我擲了占星骰子，請用繁體中文幫我解讀。
 
-${DICE.map(({ label, hint, faces }, i) => `${label}（${hint}）：${faces[results[i]][0]}`).join('\n')}
+${DICE.map(({ label, hint, faces }, i) => `${label}（${hint}）：${faces[results[i]].slice(0, 2).join('，')}`).join('\n')}
 
 ` +
-  `請先逐一說明，再整體來看，最後給我一兩個可以做的小步驟。
+  `請以上面的關鍵字為主，每顆骰子用兩三句話說明，再用一段話整體來看，最後給我一兩個可以做的小步驟。不用附圖。
 這是用來整理想法，請不要預言或下定論。
-如果下面沒有寫問題，請先問我想問什麼，再開始解讀。
+如果下面沒有寫問題，或情況不夠清楚，請先問我，不要自己猜。
 
-我的問題：`;
+我的問題：
+目前的情況：`;
 
 // 3x3 矩陣（列為主）。座標同 CSS：x 向右、y 向下、z 朝向使用者
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
