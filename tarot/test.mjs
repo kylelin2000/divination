@@ -4,8 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const logic = read('cards.js') + read('learn.js') + read('index.html').match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
-const { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, explain, steps, ask, together, prompt, PLANETS, SIGNS, SUIT_ELEMENT, STAR_OF, STAR_GROUPS, astrology } =
-  new Function(logic + '; return { CARDS, SPREADS, SUITS, RANKS, PLACES, LOOKS, below, draw, explain, steps, ask, together, prompt, PLANETS, SIGNS, SUIT_ELEMENT, STAR_OF, STAR_GROUPS, astrology };')();
+const { CARDS, SPREADS, SUITS, RANKS, LOOKS, below, draw, explain, prompt, PLANETS, SIGNS, SUIT_ELEMENT, STAR_OF, STAR_GROUPS, astrology } =
+  new Function(logic + '; return { CARDS, SPREADS, SUITS, RANKS, LOOKS, below, draw, explain, prompt, PLANETS, SIGNS, SUIT_ELEMENT, STAR_OF, STAR_GROUPS, astrology };')();
 
 // 78 張，順序要和圖檔編號一致：大牌 22 張，再來四個花色各 14 張
 const NUMBERS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '侍者', '騎士', '王后', '國王'];
@@ -36,7 +36,7 @@ for (const n of [1, 2, 76, 78]) {
 const find = name => CARDS.find(c => c.name === name);
 const fixed = (place, name, way) => ({ place, card: find(name), title: `${name}（${way}）` });
 
-// 解說：每張牌都有畫面線索與連結，畫面裡要提到該花色的東西，避免行序錯位；花色、數字、位置都有對應的說明
+// 解說：每張牌都有畫面線索與連結，畫面裡要提到該花色的東西，避免行序錯位；花色、數字都有對應的說明
 assert.equal(LOOKS.split('\n').filter(Boolean).length, 78);
 for (const c of CARDS) for (const s of [c.look, c.why]) assert.match(s, /^[\u4e00-\u9fff，、；。]+。$/, c.name);
 assert.equal(new Set(CARDS.map(c => c.look)).size, 78);
@@ -45,13 +45,9 @@ assert.deepEqual(CARDS.slice(22).map(c => c.suit + c.rank), CARDS.slice(22).map(
 CARDS.slice(22).forEach(c => assert.ok(SUITS[c.suit] && RANKS[c.rank], c.name));
 const ITEM = { 權杖: /權杖|木棒/, 聖杯: /杯/, 寶劍: /劍/, 錢幣: /錢幣|拱門/ };
 for (const c of CARDS.slice(22)) assert.match(c.look, ITEM[c.suit], c.name);
-for (const place of Object.values(SPREADS).flat()) assert.equal(PLACES[place].ask.split('…').length, 2);
 assert.equal(explain(find('錢幣二'))[1][1].startsWith('錢幣談工作、金錢、身體與日常；「二」是兩者之間的平衡與選擇。'), true);
 assert.equal(explain(find('星星'))[1][1].startsWith('大牌第 17 號，'), true);
 const pick = (name, place, reversed = false) => ({ place, reversed, card: find(name), ...find(name)[reversed ? 'reversed' : 'upright'] });
-assert.deepEqual(steps(pick('星星', '建議', true)).map(s => s[0]), ['看圖', '拆結構', '看正逆位', '放回問題']);
-assert.match(steps(pick('星星', '建議', true))[2][1], /^正位是「希望、療癒、信心」。逆位是同一股力量/);
-assert.equal(ask(pick('錢幣二', '現況', true)), '你現在的處境裡，哪裡看得到「失衡、忙亂、透支」？');
 
 // 占星對應：小牌二到十從牡羊座開始，行星照火星、太陽、金星、水星、月亮、土星、木星循環，花色跟著元素走
 const CYCLE = '火星 太陽 金星 水星 月亮 土星 木星'.split(' '), bySuit = Object.keys(SUIT_ELEMENT);
@@ -74,14 +70,6 @@ assert.deepEqual(STAR_GROUPS[4][2].map(c => c.name), ['力量', '權杖五', '�
 // 關鍵字和占星骰子一致
 const dice = read('../astro-dice/index.html');
 for (const [name, words] of Object.entries({ ...PLANETS, ...SIGNS })) assert.ok(dice.includes(`['${name}', '${words}'`), name);
-
-// 三張一起看：每種提示各一例，取冒號前面
-const seen3 = (...cards) => together(cards.map(([n, r]) => pick(n, '現況', r))).map(s => s.split('：')[0]);
-assert.deepEqual(seen3(['愚者'], ['星星'], ['世界']), ['三張都是大牌', '三張都是正位']);
-assert.deepEqual(seen3(['愚者'], ['星星', true], ['聖杯一']), ['有兩張大牌，「愚者」、「星星」', '只有「星星」是逆位']);
-assert.deepEqual(seen3(['聖杯三', true], ['聖杯五', true], ['星星']), ['只有「星星」是大牌', '兩張聖杯', '有兩張逆位，「聖杯三」、「聖杯五」']);
-assert.deepEqual(seen3(['聖杯三', true], ['寶劍三', true], ['錢幣三', true]), ['沒有大牌', '三張「三」', '三張都是逆位']);
-assert.deepEqual(seen3(['權杖王后'], ['寶劍王后'], ['權杖二']), ['沒有大牌', '兩張權杖', '兩張人物牌，「權杖王后」、「寶劍王后」', '三張都是正位']);
 
 // 抽牌：張數與位置依牌陣，同一次不重複，牌義與正逆位相符
 assert.equal(draw('1').length, 1);

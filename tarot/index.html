@@ -43,6 +43,7 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 h1:focus { outline: none; }
 .spread { display: flex; justify-content: center; gap: 8px; margin-top: 12px; padding: 0; border: 0; transition: opacity .2s; }
 .spread:disabled { opacity: .5; }
+.spread[hidden] { display: none; }
 .spread label {
   position: relative; display: grid; place-items: center; min-width: 96px; min-height: 44px; padding: 0 16px;
   border: 1px solid var(--line); border-radius: 12px; color: var(--muted); cursor: pointer;
@@ -51,7 +52,7 @@ h1:focus { outline: none; }
 .spread label:has(:focus-visible) { outline: 3px solid var(--fg); outline-offset: 3px; }
 .spread input { position: absolute; opacity: 0; pointer-events: none; }
 .cards { display: flex; justify-content: center; gap: 12px; text-align: center; }
-.slot { flex: 1; max-width: clamp(120px, (100svh - 364px) * 400 / 686, 200px); min-width: 0; }  /* 依螢幕高度縮小，翻牌按鈕不用捲動就看得到 */
+.slot { flex: 1; max-width: clamp(120px, (100svh - 380px) * 400 / 686, 200px); min-width: 0; }  /* 依螢幕高度縮小，翻牌按鈕不用捲動就看得到 */
 .label { min-height: 1.5em; margin-bottom: 4px; line-height: 1.5; font-size: .875rem; color: var(--muted); }
 .name { min-height: 1.5em; margin-top: 8px; line-height: 1.5; font-size: 1.125rem; font-weight: 700; }
 .way { min-height: 1.5em; line-height: 1.5; font-size: .875rem; color: var(--muted); }
@@ -70,8 +71,8 @@ h1:focus { outline: none; }
 .reading h2 { font-size: 1.25rem; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
 .reading h2:first-child { margin-top: 0; }
 .words { font-weight: 700; }
-.tip { margin-top: 8px; }
-.ask { margin-top: 8px; padding-left: 12px; border-left: 3px solid var(--btn); }
+.think { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.think strong { display: block; }
 details { margin-top: 4px; }
 summary { min-height: 44px; padding: 8px 0; color: var(--btn); cursor: pointer; }
 summary:focus-visible, #gallery a:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
@@ -163,7 +164,7 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <button type="button" id="draw">翻牌</button>
 </div>
 <section id="gallery" hidden></section>
-<p class="version">版本 2026.12.24-8</p>
+<p class="version">版本 2026.12.24-9</p>
 <p class="sr" role="status"></p>
 <dialog aria-label="放大的牌面"><button type="button" aria-label="關閉"><img alt=""></button></dialog>
 
@@ -237,41 +238,12 @@ ${hand.map(h => `${label(h)}，${h.words}`).join('\n')}
 我的問題：
 目前的情況：`;
 
-// 一張牌的前兩步：看圖、拆結構，每步是 [標題, 說明]
+// 一張牌怎麼看：看圖、拆結構，每步是 [標題, 說明]
 function explain(card) {
   const parts = card.suit
     ? `${card.suit}談${SUITS[card.suit]}；「${card.rank}」是${RANKS[card.rank]}。`
     : `大牌第 ${CARDS.indexOf(card)} 號，談的是人生的重要主題。`;
   return [['看圖', card.look], ['拆結構', parts + card.why]];
-}
-// 抽到的牌再加兩步：正逆位、放回位置
-const steps = ({ card, reversed, place }) => [
-  ...explain(card),
-  ['看正逆位', reversed ? `正位是「${card.upright.words}」。${WAYS.逆位}` : WAYS.正位],
-  ['放回問題', PLACES[place].about],
-];
-const ask = ({ place, words }) => PLACES[place].ask.replace('…', words);
-
-// 三張一起看：大牌、花色、數字、人物、逆位各看一次，沒有特別的就不提
-function together(hand) {
-  const names = list => list.map(h => `「${h.card.name}」`).join('、');
-  const minors = hand.filter(h => h.card.suit), majors = hand.filter(h => !h.card.suit), turned = hand.filter(h => h.reversed);
-  const people = minors.filter(h => h.card.rank.length > 1);
-  const repeated = (list, key) => list.map(h => list.filter(o => o.card[key] === h.card[key])).find(g => g.length > 1);
-  const suit = repeated(minors, 'suit'), rank = repeated(minors.filter(h => !people.includes(h)), 'rank');
-  return [
-    ['沒有大牌：談的多半是日常、可以自己調整的事。',
-     `只有${names(majors)}是大牌：它通常是這次的重點，先從它看起。`,
-     `有兩張大牌，${names(majors)}：這件事對你有份量，不只是一時的小事。`,
-     '三張都是大牌：你正碰到重要的人生主題，不必急著一次解決。'][majors.length],
-    suit && `${suit.length === 3 ? '三' : '兩'}張${suit[0].card.suit}：重心在${SUITS[suit[0].card.suit]}。`,
-    rank && `${rank.length === 3 ? '三' : '兩'}張「${rank[0].card.rank}」：同一個主題重複出現，也就是${RANKS[rank[0].card.rank]}。`,
-    people.length > 1 && `${people.length === 3 ? '三' : '兩'}張人物牌，${names(people)}：可能是身邊的人，也可能是你的不同面貌。`,
-    ['三張都是正位：力量表現得比較直接，照牌面的意思讀就好。',
-     `只有${names(turned)}是逆位：先看看這裡是卡住了、過頭了，還是正在鬆開。`,
-     `有兩張逆位，${names(turned)}：有些力量還不順，從比較好調整的那張開始。`,
-     '三張都是逆位：可能還沒準備好，先整理自己，不急著行動。'][turned.length],
-  ].filter(Boolean);
 }
 </script>
 
@@ -295,7 +267,7 @@ function reset() {
   output.hidden = reading.hidden = true;
   tell(EXAMPLE);
   main.style.minHeight = enlarge.textContent = '';
-  spread.disabled = false;
+  spread.disabled = spread.hidden = false;
   table.innerHTML = places().map(place => `<div class="slot"><p class="label">${place}</p>
     <button type="button" class="card" disabled aria-label="${place}還沒翻開"><span class="flip"><span class="side"><img src="cards/back.webp" alt=""></span><span class="side"><img alt=""></span></span></button>
     <p class="name"></p><p class="way"></p></div>`).join('');
@@ -329,19 +301,18 @@ async function turn(i) {
 const list = items => items.map(([title, text]) => `<h3>${title}</h3><p>${text}</p>`).join('');
 
 function finish() {
-  main.style.minHeight = `${main.offsetHeight}px`;  // 固定高度，下方多出文字時牌面不跳動
   offer(prompt(hand));
   output.hidden = false;
-  reading.innerHTML = hand.map(h => `<h2>${label(h)}</h2><p class="words">${h.words}</p><p>${h.text}</p><p class="ask">${ask(h)}</p>
-    <details><summary>這張牌怎麼看</summary>${list(steps(h))}</details>`).join('')
-    + (hand.length > 1 ? `<h2>三張一起看</h2>${together(hand).map(t => `<p class="tip">${t}</p>`).join('')}
-      <p class="ask">試著串成一句話：我現在＿＿，被＿＿擋住，可以先試著＿＿。</p>` : '')
-    + '<p class="note">牌義為自行撰寫的簡要說明，各家說法不同，僅供參考。</p>';
+  reading.innerHTML = hand.map(h => `<h2>${label(h)}</h2><p class="words">${h.words}</p><p>${h.text}</p>
+    <details><summary>這張牌怎麼看</summary>${list(explain(h.card))}</details>`).join('')
+    + `<p class="think"><strong>哪一${hand.length > 1 ? '張' : '個字'}讓你想到自己的問題？</strong>那就是可以先想的地方。</p>`;
   reading.hidden = false;
   tell(REST);
   guide.textContent = '這是你抽到的牌';
   button.textContent = '問下一個問題';
   button.classList.add('next');
+  spread.hidden = true;
+  main.style.minHeight = `${main.offsetHeight}px`;  // 固定高度，展開文字時牌面不跳動
 }
 
 // 流程：引導 → 逐張翻牌 → 結果 → 按「問下一個問題」回到引導
@@ -444,7 +415,7 @@ const one = i => `<button type="button" class="big" aria-label="放大${CARDS[i]
   ${list(explain(CARDS[i]))}
   ${starlight(CARDS[i])}
   ${['upright', 'reversed'].map(side => `<h2 class="side-name">${side === 'upright' ? '正位' : '逆位'}</h2><p class="words">${CARDS[i][side].words}</p><p>${CARDS[i][side].text}</p>`).join('')}
-  <p class="note">${WAYS.逆位}</p>
+  <p class="note">${REVERSED}</p>
   <p class="note">${SOURCE}</p>
   <nav class="pages" aria-label="上一張與下一張">${[[i - 1, '‹ '], [i + 1, '']].map(([n, arrow]) => CARDS[n] ? `<a href="#card-${n}">${arrow}${CARDS[n].name}${arrow ? '' : ' ›'}</a>` : '<span></span>').join('')}</nav>`;
 
