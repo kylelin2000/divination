@@ -59,13 +59,11 @@ h1:focus { outline: none; }
 .enlarge { min-height: 1.5em; line-height: 1.5; font-size: .875rem; text-align: center; color: var(--muted); }
 .output { margin-bottom: 24px; }
 .text { padding-bottom: 8px; white-space: pre-line; font-size: .875rem; line-height: 1.5; -webkit-user-select: text; user-select: text; }
-.after { margin-top: 8px; font-size: .875rem; line-height: 1.5; }  /* 複製之後才出現 */
+.after { margin-top: 8px; text-align: center; text-wrap: balance; font-size: .875rem; line-height: 1.5; }  /* 複製之後才出現 */
 .after .private { margin-top: 4px; color: var(--muted); }
 .peek { margin: 0; text-align: center; }
 .peek summary { min-height: 36px; padding: 8px 0 0; color: var(--btn); font-size: .875rem; line-height: 20px; cursor: pointer; }
 .peek .text { margin-top: 8px; text-align: left; }
-mark { display: inline-block; width: 100%; margin-top: 4px; padding: 4px 8px; border: 1px dashed var(--btn); border-radius: 8px; background: var(--track); color: inherit; font-weight: 700; }
-mark::after { content: "貼上後補在這裡"; font-weight: 400; color: var(--muted); }  /* 只是提示，不會被複製 */
 .reading { margin-bottom: 24px; line-height: 1.7; }
 .pause { margin-bottom: 4px; text-align: center; font-size: .875rem; color: var(--muted); }
 .pause.off { visibility: hidden; }
@@ -155,9 +153,8 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <div class="output" hidden>
 <button type="button" class="copy">複製提問，拿去問 AI</button>
 <div class="after" hidden>
-<p class="told"></p>
-<mark>我的問題：</mark><mark>目前的情況：</mark>
-<p class="private">請不要寫姓名、電話等個人資料。</p>
+<p class="told"><span class="how"></span>貼到 AI 後，在最後寫上<strong>你的問題</strong>和<strong>目前的情況</strong>。</p>
+<p class="private">不用寫姓名、電話等個人資料。</p>
 </div>
 <details class="peek"><summary>看看會複製什麼</summary><p class="text"></p></details>
 </div>
@@ -166,7 +163,7 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <button type="button" id="draw">翻牌</button>
 </div>
 <section id="gallery" hidden></section>
-<p class="version">版本 2026.12.24-7</p>
+<p class="version">版本 2026.12.24-8</p>
 <p class="sr" role="status"></p>
 <dialog aria-label="放大的牌面"><button type="button" aria-label="關閉"><img alt=""></button></dialog>
 
@@ -280,7 +277,7 @@ function together(hand) {
 
 <script>
 const $ = s => document.querySelector(s);
-const main = $('main'), button = $('#draw'), output = $('.output'), pause = $('.pause'), after = $('.after'), told = $('.told'), peek = $('.peek'), copyText = $('.text'), copy = $('.copy'), status = $('[role=status]'), guide = $('.guide'), spread = $('.spread'), table = $('.cards'), enlarge = $('.enlarge'), reading = $('.reading'), dialog = $('dialog');
+const main = $('main'), button = $('#draw'), output = $('.output'), pause = $('.pause'), after = $('.after'), told = $('.told'), how = $('.how'), peek = $('.peek'), copyText = $('.text'), copy = $('.copy'), status = $('[role=status]'), guide = $('.guide'), spread = $('.spread'), table = $('.cards'), enlarge = $('.enlarge'), reading = $('.reading'), dialog = $('dialog');
 const PROMPT = guide.textContent;
 // 按鈕上方的一行字：開始前給例子，占卜時留白，結束後提醒先停一下
 const EXAMPLE = pause.textContent, REST = '先想想這次的結果，不急著問下一題。';
@@ -405,15 +402,15 @@ copy.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(copyText.textContent);
     copy.textContent = '已複製';
-    told.textContent = '貼到 ChatGPT、Gemini 或 Claude，補上最後兩行再送出：';
+    how.textContent = '';
   } catch {  // 瀏覽器不允許時，改為選取文字，讓使用者自己複製
     peek.open = true;
     getSelection().selectAllChildren(copyText);
-    told.textContent = '無法自動複製，請長按下方選取的文字來複製。貼到 AI 後，補上最後兩行再送出：';
+    how.textContent = '無法自動複製，請長按下方選取的文字來複製。';
   }
   after.hidden = false;
   after.scrollIntoView({ block: 'nearest' });
-  status.textContent = `${copy.textContent === '已複製' ? '已複製。' : ''}${told.textContent}我的問題、目前的情況`;
+  status.textContent = `${copy.textContent === '已複製' ? '已複製。' : ''}${told.textContent}`;
   setTimeout(() => { copy.textContent = '複製提問，拿去問 AI'; }, 2000);
 });
 
