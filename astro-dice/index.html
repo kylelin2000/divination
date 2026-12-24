@@ -14,7 +14,7 @@
 :root {
   color-scheme: light dark;
   --bg: #f7f7f3; --bg2: #e8eff3; --line: #b0bec3; --fg: #22303a; --muted: #55636b;
-  --btn: #14657d; --btn-fg: #fff;  /* 主色：海洋 */
+  --btn: #14657d; --track: #dfe6ea; --btn-fg: #fff;  /* 主色：海洋 */
   /* R = 五邊形外接圓半徑；整顆骰子直徑約 3.3R */
   --R: max(24px, min(4.9vh, 11.5vw, 52px)); --name: min(13vw, 7.2vh, 60px);
 }
@@ -22,7 +22,7 @@
   :root { --R: max(24px, min(4.9svh, 11.5vw, 52px)); --name: min(13vw, 7.2svh, 60px); }
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #141c22; --bg2: #0d1a26; --line: #3f515c; --fg: #eef2f3; --muted: #a7b4ba; --btn: #74c7d9; --btn-fg: #08222b; }
+  :root { --bg: #141c22; --bg2: #0d1a26; --line: #3f515c; --fg: #eef2f3; --muted: #a7b4ba; --btn: #74c7d9; --track: #22303a; --btn-fg: #08222b; }
 }
 * { box-sizing: border-box; margin: 0; }
 body {
@@ -80,12 +80,19 @@ button.next {  /* 擲完後縮小成外框按鈕，減少誤觸；上下 margin 
   width: auto; min-height: 44px; margin: 6px auto; padding: 0 24px;
   background: none; color: var(--btn); border: 2px solid; font-size: 1rem;
 }
-button.tab {  /* 相連的兩格切換鈕，框裡顯示哪一段文字，複製的就是哪一段 */
-  width: auto; min-height: 40px; margin-top: 8px; padding: 0 12px; border: 1px solid var(--btn); border-radius: 10px 0 0 10px;
-  background: none; color: var(--btn); font-size: .875rem; letter-spacing: 0;
+.switch {  /* 左右切換的滑塊：框裡顯示哪一段文字，複製的就是哪一段 */
+  display: grid; grid-template-columns: auto auto; position: relative; margin-top: 8px;
+  border-radius: 20px; background: var(--track); box-shadow: inset 0 0 0 1px var(--line);
 }
-button.tab + .tab { border-left: 0; border-radius: 0 10px 10px 0; }
-button.tab[aria-pressed=true] { background: var(--btn); color: var(--btn-fg); }
+.knob {  /* 位置跟著選到的那一格，移動由 pick() 播放 */
+  position: absolute; grid-column: 1 / 2; inset: 3px; border-radius: 17px; background: var(--btn); box-shadow: 0 1px 4px rgb(0 0 0 / .35);
+}
+.knob.right { grid-column: 2 / 3; }
+button.tab {
+  position: relative; width: auto; min-height: 40px; padding: 0 14px; border-radius: 20px;
+  background: none; color: var(--btn); font-size: .875rem; letter-spacing: 0; transition: color .2s;
+}
+button.tab[aria-pressed=true] { color: var(--btn-fg); }
 button.copy {
   display: flex; align-items: center; justify-content: center; gap: 4px;
   width: auto; min-width: 64px; min-height: 40px; margin: 8px 0 0 auto; padding: 0 4px;
@@ -115,13 +122,13 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <p class="guide">先在心裡想好一個問題，再擲骰</p>
 <main></main>
 <div class="output off">
-<button type="button" class="tab" aria-pressed="true">結果</button><button type="button" class="tab" aria-pressed="false">給 AI 的提問</button><button type="button" class="copy">複製</button>
+<div class="switch"><span class="knob"></span><button type="button" class="tab" aria-pressed="true">結果</button><button type="button" class="tab" aria-pressed="false">給 AI 的提問</button></div><button type="button" class="copy">複製</button>
 <p class="hint" hidden>複製後貼到 ChatGPT、Gemini 或 Claude，在最後補上你的問題和目前的情況再送出。請不要貼上姓名、電話等個人資料。</p><p class="text"></p>
 <button type="button" class="more">想請 AI 幫忙解讀？看看可以怎麼問 ›</button>
 </div>
 <p class="pause off">先想想這次的結果，不急著問下一題。</p>
 <button type="button" id="roll">擲骰</button>
-<p class="version">版本 2026.12.24-3</p>
+<p class="version">版本 2026.12.24-4</p>
 <p class="sr" role="status"></p>
 
 <!-- 純資料與計算，不碰 DOM；test.mjs 會直接取出這一段來測 -->
@@ -233,7 +240,7 @@ function angles(m) {
 
 <script>
 const main = document.querySelector('main'), button = document.querySelector('#roll'), status = document.querySelector('[role=status]'), guide = document.querySelector('.guide');
-const output = document.querySelector('.output'), pause = document.querySelector('.pause'), more = document.querySelector('.more'), text = document.querySelector('.text'), copy = document.querySelector('.copy'), tabs = document.querySelectorAll('.tab'), hint = document.querySelector('.hint');
+const output = document.querySelector('.output'), pause = document.querySelector('.pause'), more = document.querySelector('.more'), knob = document.querySelector('.knob'), text = document.querySelector('.text'), copy = document.querySelector('.copy'), tabs = document.querySelectorAll('.tab'), hint = document.querySelector('.hint');
 const LIGHT = unit([-.35, -.55, .8]);
 const css = m => `matrix3d(${transpose(m).map(c => c.map(n => n.toFixed(5)).join() + ',0').join()},0,0,0,1)`;
 const PENTAGON = [0, 1, 2, 3, 4].map(k => [50 * Math.sin(k * .4 * Math.PI), -50 * Math.cos(k * .4 * Math.PI)].map(n => n.toFixed(2)).join()).join(' ');
@@ -332,7 +339,12 @@ button.addEventListener('click', async () => {
 
 // 結果框：切換要看結果還是給 AI 的提問，複製的就是框裡看到的文字
 function pick(n) {
+  const from = knob.getBoundingClientRect();
   tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', i === n));
+  knob.classList.toggle('right', !!n);
+  const to = knob.getBoundingClientRect();
+  if (from.width && from.left !== to.left && !matchMedia('(prefers-reduced-motion: reduce)').matches)  // 從原本的位置滑過去
+    knob.animate([{ transform: `translateX(${from.left - to.left}px)`, width: `${from.width}px` }, { transform: 'none', width: `${to.width}px` }], { duration: 200, easing: 'ease-out' });
   text.textContent = copies[n];
   hint.hidden = !n;
   more.hidden = !!n;
