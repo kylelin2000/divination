@@ -63,7 +63,8 @@ h1 { font-size: 1.5rem; text-align: center; letter-spacing: .15em; }
 .mountain { --accent: var(--mountain); }
 .forest { --accent: var(--forest); }
 h2 { font-size: 1.25rem; }
-.tool h2 { color: var(--accent); }
+.choose { margin-bottom: 12px; text-align: center; }
+.tool h3 { font-size: min(1.125rem, 5.2vw); }
 p { margin-top: 4px; color: var(--muted); }
 .info {  /* 隱私說明，放在最上面 */
   display: flex; gap: 10px; margin-bottom: 24px; padding: 12px 14px;
@@ -72,7 +73,7 @@ p { margin-top: 4px; color: var(--muted); }
 .info svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--sea); stroke-width: 2; stroke-linecap: round; }
 .info h2 { font-size: 1rem; line-height: 22px; color: var(--sea); }
 .info p { color: var(--fg); }
-.tool .fit { color: var(--fg); }
+.tool .kind { color: var(--accent); font-weight: 700; }
 .tips { margin-top: 32px; line-height: 1.7; }
 .tips ul { margin-top: 8px; padding-left: 1.25em; color: var(--muted); }
 .tips li { margin-top: 8px; }
@@ -105,9 +106,10 @@ p { margin-top: 4px; color: var(--muted); }
 <path fill="var(--deep)" d="M0 92Q50 87 100 92T200 92T300 92T400 92V100H0z"/>
 </svg>
 <main>
-<a class="tool sea" href="astro-dice/"><h2>占星骰子</h2><p class="fit">想要一個快速的提示</p><p>擲出行星、星座、宮位三顆骰子</p></a>
-<a class="tool mountain" href="iching/"><h2>周易卜卦</h2><p class="fit">想看事情的變化和進退</p><p>三枚銅錢擲六次，得出本卦與變卦</p></a>
-<a class="tool forest" href="tarot/"><h2>塔羅牌</h2><p class="fit">想整理現況、阻礙和下一步</p><p>從七十八張牌抽一張或三張</p></a>
+<h2 class="choose">你現在想要什麼？</h2>
+<a class="tool sea" href="astro-dice/"><h3>想要一個快速的提示</h3><p class="kind">占星骰子</p><p>擲出行星、星座、宮位三顆骰子</p></a>
+<a class="tool mountain" href="iching/"><h3>想看事情的變化和進退</h3><p class="kind">周易卜卦</p><p>三枚銅錢擲六次，得出本卦與變卦</p></a>
+<a class="tool forest" href="tarot/"><h3>想整理現況、阻礙和下一步</h3><p class="kind">塔羅牌</p><p>從七十八張牌抽一張或三張</p></a>
 <section class="tips">
 <h2>開始之前</h2>
 <ul>

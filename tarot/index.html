@@ -37,6 +37,7 @@ h1 { font-size: 1.125rem; text-align: center; letter-spacing: .15em; }
 .home:focus-visible { outline: 3px solid var(--fg); outline-offset: -3px; }
 .guide { margin-top: 8px; text-align: center; color: var(--muted); }
 main { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 12px; padding: 12px 0; }
+@media (max-height: 600px) { main { gap: 6px; padding: 3px 0; } }
 #play { display: contents; }
 #play[hidden] { display: none; }
 h1:focus { outline: none; }
@@ -64,8 +65,14 @@ h1:focus { outline: none; }
 .text { flex: 1 0 100%; margin-top: 8px; white-space: pre-line; line-height: 1.5; -webkit-user-select: text; user-select: text; }
 .output.ai .text { font-size: .875rem; }
 .hint { flex: 1 0 100%; margin-top: 8px; font-size: .875rem; line-height: 1.5; color: var(--muted); }
+.hint ol { padding-left: 1.5em; }
+.copied .hint li:first-child { list-style-type: "✓ "; }  /* 複製後，提醒接下來的兩步 */
+.copied .hint li + li { color: var(--fg); font-weight: 700; }
+mark { display: inline-block; width: 100%; margin-top: 4px; padding: 4px 8px; border: 1px dashed var(--btn); border-radius: 8px; background: var(--track); color: inherit; font-weight: 700; }
+mark::after { content: "貼上後補在這裡"; font-weight: 400; color: var(--muted); }  /* 只是提示，不會被複製 */
 .reading { margin-bottom: 24px; line-height: 1.7; }
 .pause { margin-bottom: 4px; text-align: center; font-size: .875rem; color: var(--muted); }
+.pause.off { visibility: hidden; }
 .reading h2 { font-size: 1.25rem; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
 .reading h2:first-child { margin-top: 0; }
 .words { font-weight: 700; }
@@ -171,15 +178,18 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <main><div class="cards"></div><p class="enlarge"></p></main>
 <div class="output" hidden>
 <div class="switch"><span class="knob"></span><button type="button" class="tab" aria-pressed="true">結果</button><button type="button" class="tab" aria-pressed="false">給 AI 的提問</button></div><button type="button" class="copy">複製</button>
-<p class="hint" hidden>複製後貼到 ChatGPT、Gemini 或 Claude，在最後補上你的問題和目前的情況再送出。請不要貼上姓名、電話等個人資料。</p><p class="text"></p>
+<div class="hint" hidden>
+<ol><li>按右上方的「複製」</li><li>貼到 ChatGPT、Gemini 或 Claude</li><li>補上最後兩行：你的問題、目前的情況，再送出</li></ol>
+<p>請不要寫姓名、電話等個人資料。</p>
+</div><p class="text"></p>
 <button type="button" class="more">想請 AI 幫忙解讀？看看可以怎麼問 ›</button>
 </div>
 <section class="reading" hidden></section>
-<p class="pause" hidden>先想想這次的結果，不急著問下一題。</p>
+<p class="pause">例如：和同事意見不合，我可以先做什麼？</p>
 <button type="button" id="draw">翻牌</button>
 </div>
 <section id="gallery" hidden></section>
-<p class="version">版本 2026.12.24-5</p>
+<p class="version">版本 2026.12.24-6</p>
 <p class="sr" role="status"></p>
 <dialog aria-label="放大的牌面"><button type="button" aria-label="關閉"><img alt=""></button></dialog>
 
@@ -296,6 +306,9 @@ function together(hand) {
 const $ = s => document.querySelector(s);
 const main = $('main'), button = $('#draw'), output = $('.output'), pause = $('.pause'), more = $('.more'), knob = $('.knob'), copyText = $('.text'), copy = $('.copy'), tabs = document.querySelectorAll('.tab'), hint = $('.hint'), status = $('[role=status]'), guide = $('.guide'), spread = $('.spread'), table = $('.cards'), enlarge = $('.enlarge'), reading = $('.reading'), dialog = $('dialog');
 const PROMPT = guide.textContent;
+// 按鈕上方的一行字：開始前給例子，占卜時留白，結束後提醒先停一下
+const EXAMPLE = pause.textContent, REST = '先想想這次的結果，不急著問下一題。';
+const tell = line => { pause.textContent = line || EXAMPLE; pause.classList.toggle('off', !line); };
 
 let hand = [], copies = [], shown = 0, busy = false, lockedUntil = 0;
 const lock = () => { lockedUntil = performance.now() + 600; };  // 換畫面後短暫不收點擊，避免連點直接重抽
@@ -306,7 +319,8 @@ const next = () => places()[shown] ? `翻開「${places()[shown]}」` : '翻牌'
 function reset() {
   hand = [];
   shown = 0;
-  output.hidden = reading.hidden = pause.hidden = true;
+  output.hidden = reading.hidden = true;
+  tell(EXAMPLE);
   main.style.minHeight = enlarge.textContent = '';
   spread.disabled = false;
   table.innerHTML = places().map(place => `<div class="slot"><p class="label">${place}</p>
@@ -351,7 +365,8 @@ function finish() {
     + (hand.length > 1 ? `<h2>三張一起看</h2>${together(hand).map(t => `<p class="tip">${t}</p>`).join('')}
       <p class="ask">試著串成一句話：我現在＿＿，被＿＿擋住，可以先試著＿＿。</p>` : '')
     + '<p class="note">牌義為自行撰寫的簡要說明，各家說法不同，僅供參考。</p>';
-  reading.hidden = pause.hidden = false;
+  reading.hidden = false;
+  tell(REST);
   guide.textContent = '這是你抽到的牌';
   button.textContent = '問下一個問題';
   button.classList.add('next');
@@ -369,6 +384,7 @@ button.addEventListener('click', async () => {
   if (!hand.length) {  // 第一次按就抽好全部的牌，順便先載入圖
     hand = draw($('.spread :checked').value);
     spread.disabled = true;
+    tell('');
     hand.forEach(({ card, reversed }, i) => { face(i).src = card.image; face(i).classList.toggle('turned', reversed); });
   }
   busy = true;
@@ -412,10 +428,17 @@ function pick(n) {
   const to = knob.getBoundingClientRect();
   if (from.width && from.left !== to.left && !matchMedia('(prefers-reduced-motion: reduce)').matches)  // 從原本的位置滑過去
     knob.animate([{ transform: `translateX(${from.left - to.left}px)`, width: `${from.width}px` }, { transform: 'none', width: `${to.width}px` }], { duration: 200, easing: 'ease-out' });
-  copyText.textContent = copies[n];
+  const at = n ? copies[n].lastIndexOf('我的問題：') : copies[n].length;
+  copyText.textContent = copies[n].slice(0, at);
+  if (n) copies[n].slice(at).split('\n').forEach((line, i) => {  // 要自己補的兩行標出來
+    const blank = document.createElement('mark');
+    blank.textContent = line;
+    copyText.append(i ? '\n' : '', blank);
+  });
   hint.hidden = !n;
   more.hidden = !!n;
   output.classList.toggle('ai', !!n);
+  output.classList.remove('copied');
   copy.textContent = '複製';
 }
 tabs.forEach((tab, i) => tab.addEventListener('click', () => pick(i)));
@@ -423,7 +446,9 @@ more.addEventListener('click', () => { pick(1); tabs[1].focus({ preventScroll: t
 copy.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(copyText.textContent);
-    copy.textContent = status.textContent = '已複製';
+    copy.textContent = '已複製';
+    status.textContent = output.classList.contains('ai') ? '已複製。貼到 AI 之後，補上你的問題和目前的情況，再送出' : '已複製';
+    output.classList.add('copied');
   } catch {  // 瀏覽器不允許時，改為選取文字，讓使用者自己複製
     getSelection().selectAllChildren(copyText);
     status.textContent = '無法自動複製，已選取文字';
