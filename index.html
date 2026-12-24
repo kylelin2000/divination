@@ -66,6 +66,14 @@ p { margin-top: 4px; color: var(--muted); }
 .tips ul { margin-top: 8px; padding-left: 1.25em; color: var(--muted); }
 .tips li { margin-top: 8px; }
 .tips strong { color: var(--fg); }
+.link { margin-top: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--fg); font-size: .875rem; white-space: pre-line; overflow-wrap: anywhere; }
+.copy {
+  min-height: 44px; margin-top: 12px; padding: 0 20px; border: 2px solid; border-radius: 12px; background: none; color: var(--sea);
+  font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation;
+}
+.copy:active { background: var(--press); }
+.copy:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>
 </head>
 <body>
@@ -98,6 +106,29 @@ p { margin-top: 4px; color: var(--muted); }
 <li><strong>重要的事找對的人</strong>：健康、法律、金錢的決定，請以專業意見為準。</li>
 </ul>
 </section>
+<section class="tips">
+<h2>歡迎分享</h2>
+<p>免費使用，不用註冊。覺得有幫助的話，歡迎把連結傳給也想靜下來想一想的人。</p>
+<p class="link">占卜小工具：占星骰子、周易卜卦、塔羅牌
+https://kylelin2000.github.io/divination/</p>
+<button type="button" class="copy">複製連結</button>
+<p class="sr" role="status"></p>
+</section>
 </main>
+<script>
+// 複製的就是上面看到的文字；瀏覽器不允許時改為選取，讓使用者自己複製
+const link = document.querySelector('.link'), copy = document.querySelector('.copy'), status = document.querySelector('[role=status]');
+copy.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(link.textContent);
+    copy.textContent = status.textContent = '已複製';
+  } catch {
+    getSelection().selectAllChildren(link);
+    copy.textContent = '請長按複製';
+    status.textContent = '無法自動複製，已選取文字';
+  }
+  setTimeout(() => { copy.textContent = '複製連結'; status.textContent = ''; }, 2000);
+});
+</script>
 </body>
 </html>
