@@ -16,10 +16,10 @@
   --bg: #f7f7f3; --bg2: #e8eff3; --line: #b0bec3; --fg: #22303a; --muted: #55636b;
   --btn: #14657d; --btn-fg: #fff;  /* 主色：海洋 */
   /* R = 五邊形外接圓半徑；整顆骰子直徑約 3.3R */
-  --R: max(24px, min(5.2vh, 11.5vw, 52px));
+  --R: max(24px, min(5vh, 11.5vw, 52px));
 }
 @supports (height: 1svh) {
-  :root { --R: max(24px, min(5.2svh, 11.5vw, 52px)); }
+  :root { --R: max(24px, min(5svh, 11.5vw, 52px)); }
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #141c22; --bg2: #0d1a26; --line: #3f515c; --fg: #eef2f3; --muted: #a7b4ba; --btn: #74c7d9; --btn-fg: #08222b; }
@@ -61,10 +61,11 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: space-ev
 .result.old { opacity: .6; }  /* 上一題的結果，留到下次擲骰 */
 .result.off { opacity: 0; }
 .output {  /* 一開始就留好位置，結果出現時版面不跳動；下方留白，避免複製時碰到擲骰按鈕 */
-  display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 20px; padding: 0 12px 12px;
+  display: flex; flex-wrap: wrap; align-items: center; padding: 0 12px 12px;
   border: 1px solid var(--line); border-radius: 12px;
 }
-.output.off { visibility: hidden; }
+.pause { margin: 8px 0 2px; text-align: center; font-size: .875rem; line-height: 20px; color: var(--muted); }
+.output.off, .pause.off { visibility: hidden; }
 .output.old .text { opacity: .6; }
 .text { flex: 1 0 100%; min-height: 1.5em; margin-top: 8px; white-space: pre-line; font-size: 1.125rem; line-height: 1.5; -webkit-user-select: text; user-select: text; }
 .output.ai .text { font-size: .875rem; }
@@ -104,8 +105,9 @@ button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 <button type="button" class="tab" aria-pressed="true">結果</button><button type="button" class="tab" aria-pressed="false">給 AI 的提問</button><button type="button" class="copy">複製</button>
 <p class="hint" hidden>複製後貼到 ChatGPT、Gemini 或 Claude，在最後補上你的問題和目前的情況再送出。請不要貼上姓名、電話等個人資料。</p><p class="text"></p>
 </div>
+<p class="pause off">先想想這次的結果，不急著問下一題。</p>
 <button type="button" id="roll">擲骰</button>
-<p class="version">版本 2026.12.24</p>
+<p class="version">版本 2026.12.24-2</p>
 <p class="sr" role="status"></p>
 
 <!-- 純資料與計算，不碰 DOM；test.mjs 會直接取出這一段來測 -->
@@ -217,7 +219,7 @@ function angles(m) {
 
 <script>
 const main = document.querySelector('main'), button = document.querySelector('#roll'), status = document.querySelector('[role=status]'), guide = document.querySelector('.guide');
-const output = document.querySelector('.output'), text = document.querySelector('.text'), copy = document.querySelector('.copy'), tabs = document.querySelectorAll('.tab'), hint = document.querySelector('.hint');
+const output = document.querySelector('.output'), pause = document.querySelector('.pause'), text = document.querySelector('.text'), copy = document.querySelector('.copy'), tabs = document.querySelectorAll('.tab'), hint = document.querySelector('.hint');
 const LIGHT = unit([-.35, -.55, .8]);
 const css = m => `matrix3d(${transpose(m).map(c => c.map(n => n.toFixed(5)).join() + ',0').join()},0,0,0,1)`;
 const PENTAGON = [0, 1, 2, 3, 4].map(k => [50 * Math.sin(k * .4 * Math.PI), -50 * Math.cos(k * .4 * Math.PI)].map(n => n.toFixed(2)).join()).join(' ');
@@ -282,6 +284,7 @@ function reset() {
   guide.classList.remove('off');
   button.textContent = '擲骰';
   button.classList.remove('next');
+  pause.classList.add('off');
   status.textContent = guide.textContent;
   lock();
 }
@@ -305,6 +308,7 @@ button.addEventListener('click', async () => {
   done = true;
   button.textContent = '問下一個問題';
   button.classList.add('next');
+  pause.classList.remove('off');
   status.textContent = dice.map(die => die.faces[die.now].slice(0, 2).join('：')).join('。');
   copies = [dice.map(die => die.faces[die.now][0]).join(''), prompt(results)];  // 結果、給 AI 的提問
   pick(0);
