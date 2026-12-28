@@ -69,6 +69,7 @@ main { margin-top: 24px; }
 .content :is(ul, ol) { padding-left: 1.5em; }
 .content li { margin-top: .4em; }
 .content a { color: var(--accent); }
+.content a[target]::after { content: " ↗"; }  /* 開新分頁，和工具頁的標示相同 */
 .content a:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
 .content img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 12px; }
 .content blockquote { padding: 4px 0 4px 16px; border-left: 4px solid var(--accent); color: var(--muted); }

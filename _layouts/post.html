@@ -8,7 +8,8 @@ layout: blog
 <h1 class="title">{{ page.title | escape_once }}</h1>
 <p class="date"><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%Y 年 %-m 月 %-d 日' }}</time></p>
 <div class="content">
-{{ content }}
+{%- comment -%} 完整網址的連結開新分頁，讀者看完可以回到文章 {%- endcomment -%}
+{{ content | replace: '<a href="http', '<a target="_blank" rel="noopener" href="http' }}
 </div>
 </article>
 </main>
