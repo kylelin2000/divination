@@ -1,0 +1,88 @@
+{%- assign title = page.title | normalize_whitespace -%}
+{%- assign description = page.description | default: page.excerpt | strip_html | normalize_whitespace | truncate: 100 -%}
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ title | escape_once }}{% if page.date %}｜占卜小工具{% endif %}</title>
+<meta name="description" content="{{ description | escape_once }}">
+<meta property="og:type" content="{% if page.date %}article{% else %}website{% endif %}">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://kylelin2000.github.io/divination{{ page.url }}">
+<meta property="og:title" content="{{ title | escape_once }}">
+<meta property="og:description" content="{{ description | escape_once }}">
+<meta property="og:image" content="https://kylelin2000.github.io/divination/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="高山、森林與海洋的風景，上方寫著占卜小工具">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f7f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141c22" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23c08f4a' d='M1 15L9 3l5 7 3-3 6 8z'/%3E%3Cpath fill='%234fa577' d='M1 13h22v5H1z'/%3E%3Cpath fill='%232b8fb0' d='M1 17h22v5H1z'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f7f7f3; --bg2: #e8eff3; --line: #b0bec3; --fg: #22303a; --muted: #55636b; --card: #fff; --press: #e6ecef;
+  --accent: #14657d;  /* 與首頁的海相同 */
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141c22; --bg2: #0d1a26; --line: #3f515c; --fg: #eef2f3; --muted: #a7b4ba; --card: #1e2b33; --press: #2b3b45; --accent: #74c7d9; }
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: linear-gradient(var(--bg), var(--bg2)) no-repeat var(--bg2); color: var(--fg);
+  font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  position: relative; min-height: 100vh; min-height: 100svh;
+  max-width: 640px; margin: 0 auto;  /* 比工具頁寬，電腦上一行約 38 字，好讀 */
+  padding: max(12px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+}
+.site { font-size: 1.125rem; font-weight: 700; text-align: center; letter-spacing: .15em; }
+.home {  /* 上下留白撐出好按的範圍，不佔版面高度 */
+  position: absolute; left: 4px; top: max(12px, env(safe-area-inset-top)); margin-top: -10px;
+  padding: 12px; font-size: .875rem; line-height: 20px; color: var(--muted); text-decoration: none;
+}
+.home:focus-visible { outline: 3px solid var(--fg); outline-offset: -3px; }
+main { margin-top: 24px; }
+.date { font-size: .875rem; color: var(--muted); }
+.empty { padding: 48px 0; text-align: center; color: var(--muted); }
+
+/* 文章列表 */
+.posts { padding: 0; list-style: none; }
+.posts a {
+  display: block; padding: 16px 20px; margin-bottom: 16px;
+  border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 16px; background: var(--card); box-shadow: 0 2px 8px rgb(0 0 0 / .12);
+  color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) { .posts a:hover { border-color: var(--accent); } }
+.posts a:active { background: var(--press); box-shadow: none; }
+.posts a:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.posts h2 { margin: 2px 0 4px; font-size: 1.125rem; line-height: 1.5; overflow-wrap: anywhere; }
+.posts .more { color: var(--muted); font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
+
+/* 文章內容 */
+.title { margin-bottom: 4px; font-size: 1.5rem; line-height: 1.4; text-wrap: balance; overflow-wrap: anywhere; }
+.content { margin-top: 24px; line-height: 1.8; overflow-wrap: anywhere; }
+.content > * + * { margin-top: 1em; }
+.content > h2 { margin-top: 1.8em; font-size: 1.25rem; line-height: 1.5; }
+.content > h3 { margin-top: 1.5em; font-size: 1.0625rem; line-height: 1.5; }
+.content :is(ul, ol) { padding-left: 1.5em; }
+.content li { margin-top: .4em; }
+.content a { color: var(--accent); }
+.content a:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.content img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 12px; }
+.content blockquote { padding: 4px 0 4px 16px; border-left: 4px solid var(--accent); color: var(--muted); }
+.content blockquote > * + * { margin-top: .8em; }
+.content hr { height: 1px; border: 0; background: var(--line); }
+.content table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .875rem; line-height: 1.6; }
+.content :is(th, td) { min-width: 6em; padding: 8px 12px; border: 1px solid var(--line); text-align: left; }
+.content th { background: var(--press); }
+.content :is(code, pre) { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .875rem; }
+.content :not(pre) > code { padding: 2px 5px; border-radius: 5px; background: var(--press); }
+.content pre { padding: 12px 14px; border-radius: 12px; background: var(--press); line-height: 1.6; overflow-x: auto; }
+</style>
+</head>
+<body>
+{{ content }}
+</body>
+</html>

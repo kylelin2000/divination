@@ -2,7 +2,7 @@
 
 用手機瀏覽器就能玩的占卜小工具：<https://kylelin2000.github.io/divination/>
 
-每個工具一個資料夾，程式都在各自的 `index.html`（卜卦的卦爻辭另放在 `iching/texts.js`，塔羅牌的牌義與解說另放在 `tarot/cards.js`、`tarot/learn.js`，牌面圖在 `tarot/cards/`），沒有外部套件，也不需要建置。
+每個工具一個資料夾，程式都在各自的 `index.html`（卜卦的卦爻辭另放在 `iching/texts.js`，塔羅牌的牌義與解說另放在 `tarot/cards.js`、`tarot/learn.js`，牌面圖在 `tarot/cards/`），沒有外部套件，也不需要建置。文章由 GitHub Pages 另外產生，寫法見下方「文章」。
 
 ## 占星骰子（`astro-dice/`）
 
@@ -38,6 +38,27 @@
 - 完成後按「複製提問，拿去問 AI」，貼到 ChatGPT、Gemini、Claude 等對話，在最後補上問題和目前的情況即可；網站不會自動開啟或傳送。
 - 牌面是 1909 年偉特牌（Rider–Waite–Smith，Pamela Colman Smith 繪），掃描來自 Wikimedia Commons 的 [Geldard 分類](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(Geldard))，牌背是[玫瑰與百合](https://commons.wikimedia.org/wiki/File:Waite–Smith_Tarot_Roses_and_Lilies_cropped.jpg)，皆標示為公有領域；經 [mixvlad/TarotCards](https://github.com/mixvlad/TarotCards/tree/1017b5b692d0466567d530cf627d2bafc848ca62) 取得，縮為寬 400 像素的 WebP。圖檔不在 MIT 授權範圍內。
 - 測試：`node tarot/test.mjs`
+
+## 文章（`/blog/`）
+
+在 `_posts/` 新增一個 Markdown 檔，推上 `main` 後，GitHub Pages 會用內建的 Jekyll 產生文章頁並更新[文章列表](https://kylelin2000.github.io/divination/blog/)，通常幾分鐘內上線。
+
+檔名是 `年-月-日-英文名稱.md`，英文名稱會成為網址，例如 `_posts/2026-12-28-moving-lines.md` 的網址是 `/blog/moving-lines/`。檔案開頭寫標題：
+
+```markdown
+---
+title: "動爻怎麼看"
+description: "列表和分享預覽顯示的簡介，可以省略，會改用第一段。"
+---
+
+第一段文字。
+
+## 小標題
+```
+
+- 日期用台灣日期；寫未來的日期，文章不會顯示，到了那天也要再推送一次才會出現。
+- repo 是公開的，還沒寫完的草稿和修改紀錄別人也看得到。
+- 版型在 `_layouts/`，列表頁是 `blog.html`。文章不用版號。
 
 ## 隱私
 

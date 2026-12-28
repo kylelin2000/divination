@@ -1,0 +1,14 @@
+---
+layout: blog
+---
+<a class="home" href="{{ '/blog/' | relative_url }}">‹ 所有文章</a>
+<p class="site">文章</p>
+<main>
+<article>
+<h1 class="title">{{ page.title | escape_once }}</h1>
+<p class="date"><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%Y 年 %-m 月 %-d 日' }}</time></p>
+<div class="content">
+{{ content }}
+</div>
+</article>
+</main>

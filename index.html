@@ -40,7 +40,7 @@ body {
 h1 { font-size: 1.5rem; text-align: center; letter-spacing: .15em; }
 .intro { margin: 12px 0 24px; text-align: center; line-height: 1.7; }
 .intro span { display: block; text-wrap: balance; }
-.scene {  /* 高山、森林、海洋三層風景，顏色對應下面三張卡片 */
+.scene {  /* 高山、森林、海洋三層風景，顏色對應下面三個工具的卡片 */
   --sky: #e3ecf0; --far: #c0ced7; --hill: #c9aa78; --wood: #4d8a66; --shallow: #3f90a8; --deep: #1e7498;
   display: block; width: 100%; height: 88px; margin-bottom: 20px; border-radius: 16px; background: var(--sky);
 }
@@ -62,6 +62,7 @@ h1 { font-size: 1.5rem; text-align: center; letter-spacing: .15em; }
 .sea { --accent: var(--sea); }
 .mountain { --accent: var(--mountain); }
 .forest { --accent: var(--forest); }
+.plain { --accent: var(--muted); }  /* 文章不是工具，不用風景的顏色 */
 h2 { font-size: 1.25rem; }
 .choose { margin-bottom: 12px; text-align: center; }
 .tool h3 { font-size: min(1.125rem, 5.2vw); }
@@ -110,6 +111,7 @@ p { margin-top: 4px; color: var(--muted); }
 <a class="tool sea" href="astro-dice/"><h3>想要一個快速的提示</h3><p class="kind">占星骰子</p></a>
 <a class="tool mountain" href="iching/"><h3>想看事情的變化和進退</h3><p class="kind">周易卜卦</p></a>
 <a class="tool forest" href="tarot/"><h3>想整理現況、阻礙和下一步</h3><p class="kind">塔羅牌</p></a>
+<a class="tool plain" href="blog/"><h3>想多了解一點</h3><p class="kind">文章</p></a>
 <section class="tips">
 <h2>開始之前</h2>
 <ul>
