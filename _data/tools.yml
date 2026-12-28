@@ -1,0 +1,4 @@
+# 文章開頭寫 tool: iching 時，用這裡的名稱、顏色和結尾卡片的字；顏色與首頁的卡片相同
+astro-dice: { name: 占星骰子, color: sea, card: 遇到拿不定主意的小事 }
+iching: { name: 周易卜卦, color: mountain, card: 準備好問題了 }
+tarot: { name: 塔羅牌, color: forest, card: 想整理現況、阻礙和下一步 }

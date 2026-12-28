@@ -11,8 +11,9 @@ description: 關於塔羅牌、周易卜卦和占星骰子的文章。占卜不�
 {%- if site.posts.size > 0 %}
 <ul class="posts">
 {%- for post in site.posts %}
-<li><a href="{{ post.url | relative_url }}">
-<p class="date"><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y 年 %-m 月 %-d 日' }}</time></p>
+{%- assign tool = site.data.tools[post.tool] %}
+<li{% if tool %} class="{{ tool.color }}"{% endif %}><a href="{{ post.url | relative_url }}">
+<p class="date">{% if tool %}<span class="kind">{{ tool.name }}</span>・{% endif %}<time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y 年 %-m 月 %-d 日' }}</time></p>
 <h2>{{ post.title | escape_once }}</h2>
 <p class="more">{{ post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 80 | escape_once }}</p>
 </a></li>

@@ -1,15 +1,21 @@
 ---
 layout: blog
 ---
+{%- assign tool = site.data.tools[page.tool] -%}
 <a class="home" href="{{ '/blog/' | relative_url }}">‹ 所有文章</a>
 <p class="site">文章</p>
-<main>
+<main{% if tool %} class="{{ tool.color }}"{% endif %}>
 <article>
-<h1 class="title">{{ page.title | escape_once }}</h1>
+{% include scene.html %}
+{%- if tool %}<p class="kind">{{ tool.name }}</p>{% endif %}
+<h1 class="title"><span>{{ page.title | escape_once | replace: '：', '：</span><span>' }}</span></h1>
 <p class="date"><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%Y 年 %-m 月 %-d 日' }}</time></p>
 <div class="content">
 {%- comment -%} 完整網址的連結開新分頁，讀者看完可以回到文章 {%- endcomment -%}
 {{ content | replace: '<a href="http', '<a target="_blank" rel="noopener" href="http' }}
 </div>
+{%- if tool %}
+<a class="card" href="{{ page.tool | prepend: '/' | append: '/' | relative_url }}" target="_blank" rel="noopener"><strong>{{ tool.card }}</strong><span class="kind">{{ tool.name }} ↗</span></a>
+{%- endif %}
 </article>
 </main>

@@ -24,10 +24,17 @@
 :root {
   color-scheme: light dark;
   --bg: #f7f7f3; --bg2: #e8eff3; --line: #b0bec3; --fg: #22303a; --muted: #55636b; --card: #fff; --press: #e6ecef;
-  --accent: #14657d;  /* 與首頁的海相同 */
+  --accent: #14657d; --soft: #dfedf3;  /* 沒有指定工具的文章用海的顏色 */
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #141c22; --bg2: #0d1a26; --line: #3f515c; --fg: #eef2f3; --muted: #a7b4ba; --card: #1e2b33; --press: #2b3b45; --accent: #74c7d9; }
+  :root { --bg: #141c22; --bg2: #0d1a26; --line: #3f515c; --fg: #eef2f3; --muted: #a7b4ba; --card: #1e2b33; --press: #2b3b45; --accent: #74c7d9; --soft: #17323f; }
+}
+/* 文章用對應工具的顏色，與首頁的卡片相同 */
+.mountain { --accent: #8a5710; --soft: #f6eddd; }
+.forest { --accent: #2c6e49; --soft: #e1efe6; }
+@media (prefers-color-scheme: dark) {
+  .mountain { --accent: #e6bd7a; --soft: #2f2a20; }
+  .forest { --accent: #8ccb9b; --soft: #1b3328; }
 }
 * { box-sizing: border-box; margin: 0; }
 body {
@@ -45,6 +52,7 @@ body {
 .home:focus-visible { outline: 3px solid var(--fg); outline-offset: -3px; }
 main { margin-top: 24px; }
 .date { font-size: .875rem; color: var(--muted); }
+.kind { color: var(--accent); font-size: .875rem; font-weight: 700; }
 .empty { padding: 48px 0; text-align: center; color: var(--muted); }
 
 /* 文章列表 */
@@ -61,18 +69,31 @@ main { margin-top: 24px; }
 .posts .more { color: var(--muted); font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
 
 /* 文章內容 */
+.scene {  /* 與首頁相同，稍矮 */
+  --sky: #e3ecf0; --far: #c0ced7; --hill: #c9aa78; --wood: #4d8a66; --shallow: #3f90a8; --deep: #1e7498;
+  display: block; width: 100%; height: 72px; margin-bottom: 20px; border-radius: 16px; background: var(--sky);
+}
+@media (prefers-color-scheme: dark) {
+  .scene { --sky: #1a2833; --far: #2f4352; --hill: #6b5a3f; --wood: #2c5c43; --shallow: #1f667d; --deep: #124a60; }
+}
 .title { margin-bottom: 4px; font-size: 1.5rem; line-height: 1.4; text-wrap: balance; overflow-wrap: anywhere; }
-.content { margin-top: 24px; line-height: 1.8; overflow-wrap: anywhere; }
+.title span { display: inline-block; }  /* 放不下時，先在冒號後換行 */
+.content { margin-top: 24px; line-height: 1.9; overflow-wrap: anywhere; }
 .content > * + * { margin-top: 1em; }
-.content > h2 { margin-top: 1.8em; font-size: 1.25rem; line-height: 1.5; }
+.content > p:first-child { font-size: 1.125rem; }
+.content > h2 { margin-top: 2.2em; font-size: 1.25rem; line-height: 1.5; color: var(--accent); }
 .content > h3 { margin-top: 1.5em; font-size: 1.0625rem; line-height: 1.5; }
 .content :is(ul, ol) { padding-left: 1.5em; }
 .content li { margin-top: .4em; }
+.content li::marker { color: var(--accent); font-weight: 700; }
 .content a { color: var(--accent); }
 .content a[target]::after { content: " ↗"; }  /* 開新分頁，和工具頁的標示相同 */
 .content a:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
 .content img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 12px; }
-.content blockquote { padding: 4px 0 4px 16px; border-left: 4px solid var(--accent); color: var(--muted); }
+.content > blockquote {  /* 框起來的重點，一篇一句就好 */
+  margin-block: 1.5em; padding: 16px 20px; border-radius: 12px; background: var(--soft);
+  font-size: 1.0625rem; font-weight: 700; text-align: center; text-wrap: balance;
+}
 .content blockquote > * + * { margin-top: .8em; }
 .content hr { height: 1px; border: 0; background: var(--line); }
 .content table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .875rem; line-height: 1.6; }
@@ -81,6 +102,19 @@ main { margin-top: 24px; }
 .content :is(code, pre) { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .875rem; }
 .content :not(pre) > code { padding: 2px 5px; border-radius: 5px; background: var(--press); }
 .content pre { padding: 12px 14px; border-radius: 12px; background: var(--press); line-height: 1.6; overflow-x: auto; }
+.card {  /* 結尾的工具卡片，與首頁相同 */
+  display: block; position: relative; margin-top: 40px; padding: 18px 52px 18px 20px;
+  border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: 16px; background: var(--card); box-shadow: 0 2px 8px rgb(0 0 0 / .12);
+  color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.card::after {
+  content: ""; position: absolute; right: 22px; top: 50%; width: 10px; height: 10px; margin-top: -6px;
+  border: solid var(--accent); border-width: 3px 3px 0 0; transform: rotate(45deg);
+}
+.card strong { display: block; font-size: 1.125rem; }
+@media (hover: hover) { .card:hover { border-color: var(--accent); } }
+.card:active { background: var(--press); box-shadow: none; }
+.card:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 </style>
 </head>
 <body>
