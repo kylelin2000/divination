@@ -2,4 +2,4 @@
 timezone: Asia/Taipei  # 沒設的話，台灣早上八點前發的文章會被當成未來的日期而不顯示
 defaults:
   - scope: { path: "", type: posts }
-    values: { layout: post, permalink: "/blog/:title/" }
+    values: { layout: post, permalink: "/blog/:title/", ai: true }  # ai：文末註明與 AI 共創

@@ -14,6 +14,9 @@ layout: blog
 {%- comment -%} 完整網址的連結開新分頁，讀者看完可以回到文章 {%- endcomment -%}
 {{ content | replace: '<a href="http', '<a target="_blank" rel="noopener" href="http' }}
 </div>
+{%- if page.ai %}
+<p class="credit">本文與 AI 共創：作者提出想法並定稿，AI 協助完成。</p>
+{%- endif %}
 {%- if tool %}
 <a class="card" href="{{ page.tool | prepend: '/' | append: '/' | relative_url }}" target="_blank" rel="noopener"><strong>{{ tool.card }}</strong><span class="kind">{{ tool.name }} ↗</span></a>
 {%- endif %}
